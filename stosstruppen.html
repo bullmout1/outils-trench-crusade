@@ -224,7 +224,7 @@ var XPPAT = 'scscsscsscssscsssc';
 var TABS = [['eff', 'Effectif'], ['ars', 'Arsenal'], ['apr', 'Après-partie'], ['sta', 'État de campagne'], ['log', 'Journal']];
 
 var C = null, opt = {}, art = {}, cs = null, onClose = null, host = null, appEl = null;
-var ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
+var ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, pdfBand: true, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
 
 /* ───────────── Utilitaires ───────────── */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -671,7 +671,9 @@ function etat() {
     return '<tr><td>' + esc(m.name || '—') + '</td><td>' + esc(t.fr) + (isE(m) ? ' · ÉLITE' : '') + '</td><td>' + m.xp + '</td><td>' + m.scars + '</td><td>' + (m.fld ? 'Au front' : 'Réserve') + '</td><td>' + esc(m.inj || '') + '</td></tr>';
   }).join('');
   var roster = '<section class="cp-panel"><h2>Effectif</h2><div class="cp-scroll"><table class="cp-tbl"><thead><tr><th>Nom</th><th>Type</th><th>XP</th><th>Cicatrices</th><th>État</th><th>Blessures</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
-  return stats + gamesPanel(true) + add + roster + fallenBox();
+  var pdfp = opt.pdf ? '<section class="cp-panel"><h2>Fiches de figurines (PDF)</h2><p class="cp-hint">Une feuille A4 par figurine : la fiche remplie à gauche (XP, cicatrices, équipement, blessures, compétences), les mots-clés et règles à droite. Les définitions restent sur la fiche de la figurine.</p>' +
+    '<div class="cp-row"><label class="cp-opt"><input type="checkbox" data-a="pdfband"' + (ui.pdfBand ? ' checked' : '') + '><span>Ajouter la feuille de bande en première page</span></label><button type="button" class="btn pri" data-a="pdf" data-fk="pdf">Générer le PDF</button></div></section>' : '';
+  return stats + gamesPanel(true) + add + roster + pdfp + fallenBox();
 }
 function journal() {
   var gl = '';
@@ -681,9 +683,9 @@ function journal() {
 }
 
 /* ───────────── Fichiers ───────────── */
-function browserSave(name, data) {
+function browserSave(name, data, mime) {
   try {
-    var b = new Blob([data], { type: 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a');
+    var b = new Blob([data], { type: mime || 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a');
     a.href = u; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click();
     setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 4000); return true;
   } catch (e) { return false; }
@@ -702,6 +704,26 @@ function saveFile() {
     }
     fb();
   });
+}
+function makePdf() {
+  if (!opt.pdf) return;
+  if (!cs.models.length) { say('Aucune figurine : rien à imprimer.'); return; }
+  var name = opt.file + '-fiches-' + new Date().toISOString().slice(0, 10) + '.pdf', n = cs.models.length, flags = { band: ui.pdfBand };
+  function fb(blob) { say(browserSave(name, blob, 'application/pdf') ? 'PDF téléchargé (' + n + ' fiche' + (n > 1 ? 's' : '') + ').' : 'Enregistrement impossible.'); }
+  var dl = null;
+  try { dl = window.claude && claude.use ? Promise.resolve(claude.use('downloads')).catch(function () { return null; }) : Promise.resolve(null); } catch (e) { dl = Promise.resolve(null); }
+  dl.then(function (d) {
+    var pick = (!d && window.showSaveFilePicker) ? window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Fichier PDF', accept: { 'application/pdf': ['.pdf'] } }] }).catch(function (e) { return e && e.name === 'AbortError' ? 'cancel' : null; }) : Promise.resolve(null);
+    return pick.then(function (h) {
+      if (h === 'cancel') { say('Enregistrement annulé.'); return; }
+      say('Préparation des fiches…');
+      return opt.pdf(view(), flags).then(function (blob) {
+        if (d) return d.save({ filename: name, data: blob }).then(function () { say('PDF enregistré (' + n + ' fiche' + (n > 1 ? 's' : '') + ').'); }, function (e) { if (e && e.code === 'declined') say('Enregistrement annulé.'); else fb(blob); });
+        if (h) return h.createWritable().then(function (w) { return w.write(blob).then(function () { return w.close(); }); }).then(function () { say('PDF enregistré (' + n + ' fiche' + (n > 1 ? 's' : '') + ').'); }, function () { fb(blob); });
+        fb(blob);
+      });
+    });
+  }).catch(function () { say('Génération du PDF impossible.'); });
 }
 function loadFile() {
   var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json,text/plain';
@@ -783,6 +805,7 @@ function onClick(e) {
       log('Renforts appelés : arsenal vidé, coffre à 0, budget ' + cs.reinf + ' ducats');
     }); break;
     case 'reinf-cancel': mutate(function () { cs.reinf = null; log('Renforts annulés (arsenal et coffre restent vidés)'); }); break;
+    case 'pdf': makePdf(); break;
     case 'gadd': {
       var gs_ = String(ui.drf.gs || '').trim().slice(0, 60), gr_ = ui.drf.gr || '', gv_ = Math.max(0, Math.round(+ui.drf.gv) || 0);
       if (!gs_ && !gr_ && !gv_) { say('Renseigne au moins le scénario, le résultat ou les PV.'); break; }
@@ -829,6 +852,7 @@ function onChange(e) {
     case 'promo': if (m) mutate(function () { m.promo = el.checked; }); break;
     case 'gm': mutate(function () { var k = el.getAttribute('data-k'); cs.draft[k] = el.value; }); break;
     case 'drf': ui.drf[el.getAttribute('data-k')] = el.value; break;
+    case 'pdfband': ui.pdfBand = el.checked; break;
     case 'optfree': ui.optFree = el.checked; render(); break;
     case 'mopt': if (m && opt.setOpt) {
       var ok_ = el.getAttribute('data-k'), val_ = el.type === 'checkbox' ? el.checked : el.value;
@@ -930,7 +954,7 @@ function open(core, list, artMap, closeCb, options) {
   cs = loadSaved() ? sanitizeCs(loadSaved()) : null;
   if (cs && !C.VARIANTS[cs.variant]) cs = null;
   if (!host.__bound) { host.addEventListener('click', onClick); host.addEventListener('change', onChange); host.addEventListener('toggle', function (e) { var d = e.target; if (d && d.getAttribute && d.getAttribute('data-rmid')) ui.rmo[d.getAttribute('data-rmid')] = d.open; }, true); host.__bound = true; }
-  ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
+  ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, pdfBand: true, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
   appEl.hidden = true; host.hidden = false;
   render(); window.scrollTo(0, 0);
 }
@@ -1652,10 +1676,11 @@ function cardData(st, m) {
     fx.push({ title: it.fr, lines: it.sp, note: '' });
   });
   return {
-    id: m.id, type: m.type, faction: FACTION, name: m.name || t.fr, en: t.en + (m.name ? ' · ' + t.fr : ''), variant: 'Principauté de la Nouvelle-Antioche',
+    id: m.id, type: m.type, faction: FACTION, cname: m.name || '', tname: t.fr, name: m.name || t.fr, en: t.en + (m.name ? ' · ' + t.fr : ''), variant: 'Principauté de la Nouvelle-Antioche',
     elite: isElite(st, m), base: baseCost(st, m), cost: c,
     stats: [['Mouvement', p.mv], ['Tir', p.tir], ['Corps à corps', p.cc], ['Armure', p.arm === 0 ? '0' : '–' + Math.abs(p.arm)], ['Socle', p.base]],
-    kwDefs: kwDefs(allKw), ccNote: p.ccNote, rows: rows, ab: p.ab, fx: fx, kw: p.kw, desc: t.desc
+    kwDefs: kwDefs(allKw), ccNote: p.ccNote, rows: rows, ab: p.ab, fx: fx, kw: p.kw, desc: t.desc,
+    xp: m.xp | 0, scars: m.scars | 0, inj: m.inj || '', sk: m.sk || '', extra: m.extra || []
   };
 }
 function cardList(st) {
@@ -2377,7 +2402,337 @@ function pdf(st, C, artMap) {
   });
 }
 
-root.Cards = { glossary: glossary, render: render, pdf: pdf, shrink: shrink, loadArt: loadArt, fontsReady: fontsReady };
+/* ───────────── Mode campagne ─────────────
+   Page 1 : feuille de bande (A4 portrait). Ensuite, une feuille A4 paysage par figurine :
+   fiche de personnage A5 à gauche, mots-clés et règles A5 à droite (on plie en deux). */
+var PW = 210, PH = 297;
+var PALE = '#e4dfd6', PALE2 = '#f4f2ee', DOT = '#d6d1c7';
+function newCanvas(w, h) {
+  var cv = document.createElement('canvas'); cv.width = Math.round(w * MM); cv.height = Math.round(h * MM);
+  var ctx = cv.getContext('2d'); ctx.scale(MM, MM);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  return [cv, ctx];
+}
+function spaced(t) { return t.toUpperCase().split('').join(String.fromCharCode(8202)); }
+function lab(ctx, t, x, y, size, col, align) {
+  ctx.font = F('800', size); ctx.fillStyle = col || GREY; ctx.textAlign = align || 'left';
+  ctx.fillText(spaced(t), x, y); ctx.textAlign = 'left';
+}
+function hline(ctx, x1, x2, y, col, w) {
+  ctx.strokeStyle = col || LINE; ctx.lineWidth = w || 0.25;
+  ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+}
+function fit(ctx, text, maxW, font) {
+  ctx.font = font;
+  if (ctx.measureText(text).width <= maxW) return text;
+  while (text.length > 1 && ctx.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+  return text + '…';
+}
+function frame(ctx) {
+  ctx.strokeStyle = RED; ctx.lineWidth = 0.7; rrect(ctx, 4, 4, W - 8, H - 8, 3.5); ctx.stroke();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 0.2; rrect(ctx, 5.4, 5.4, W - 10.8, H - 10.8, 2.6); ctx.stroke();
+}
+function foot(ctx, left) {
+  ctx.textAlign = 'left'; ctx.fillStyle = GREY; ctx.font = F('500', 2.7);
+  ctx.fillText(left, M, H - 9.2);
+  ctx.textAlign = 'right'; ctx.fillText('Trench Crusade · campagne', W - M, H - 9.2); ctx.textAlign = 'left';
+}
+function writeBox(ctx, x, y, w, h, title, sub, lines) {
+  ctx.strokeStyle = GREY; ctx.lineWidth = 0.3; rrect(ctx, x, y, w, h, 1.8); ctx.stroke();
+  lab(ctx, title, x + 2.6, y + 4.4, 2.9, RED);
+  if (sub) { ctx.font = F('italic 400', 2.7); ctx.fillStyle = GREY; ctx.fillText(sub, x + 2.6 + (title.length * 2.05) + 3, y + 4.4); }
+  for (var ly = y + 11.5; ly < y + h - 2; ly += 6.4) hline(ctx, x + 2.6, x + w - 2.6, ly, LINE, 0.2);
+  /* texte déjà rempli (suivi de campagne) : une ligne d'écriture par ligne de texte */
+  var rows = [], fnt = F('500', 3.1), mw = w - 5.2;
+  ctx.font = fnt;
+  (lines || []).forEach(function (t) {
+    var cur = '';
+    String(t).split(/\s+/).forEach(function (wd) {
+      var tt = cur ? cur + ' ' + wd : wd;
+      if (cur && ctx.measureText(tt).width > mw) { rows.push(cur); cur = wd; } else cur = tt;
+    });
+    if (cur) rows.push(cur);
+  });
+  var ty = y + 10.6, cap = Math.max(0, Math.floor((y + h - 2 - (y + 11.5)) / 6.4) + 1);
+  ctx.fillStyle = INK; ctx.font = fnt;
+  rows.slice(0, cap).forEach(function (t, i) { ctx.fillText(t, x + 2.6, ty + i * 6.4); });
+}
+
+/* ── Feuille de bande ── */
+var GAMES = [[700, 10], [800, 11], [900, 12], [1000, 13], [1100, 14], [1200, 15], [1300, 16], [1400, 17], [1500, 18], [1600, 19], [1700, 20], [1800, 22]];
+function rosterPage(st, C, info) {
+  var a = newCanvas(PW, PH), cv = a[0], ctx = a[1], m = 12, r = PW - 12, inner = r - m;
+  var camp = st.camp || {}, V = C.VARIANTS[st.variant];
+  ctx.textAlign = 'center'; ctx.fillStyle = RED; ctx.font = F('400', 13, HEAD); ctx.fillText('FEUILLE DE BANDE', PW / 2, 25);
+  ctx.fillStyle = GREY; ctx.font = F('800', 2.9); ctx.fillText(spaced('Trench Crusade · campagne'), PW / 2, 31.2);
+  ctx.textAlign = 'left'; hline(ctx, m, r, 35, RED, 0.5);
+
+  var bande = info.title;
+  var rows = [[['Nom de la bande', camp.wb], ['Joueur', camp.player]], [['Bande', bande], ['Mécène', camp.patron]], [['Bataille de campagne', camp.battle], ['Faction', info.faction]]];
+  var y = 45, colW = (inner - 10) / 2;
+  rows.forEach(function (row) {
+    row.forEach(function (fd, i) {
+      var x = m + i * (colW + 10);
+      lab(ctx, fd[0] + ' :', x, y, 2.6);
+      if (fd[1]) { ctx.fillStyle = INK; ctx.font = F('700', 3.7); ctx.fillText(fit(ctx, fd[1], colW - 1, F('700', 3.7)), x, y + 5.8); }
+      hline(ctx, x, x + colW, y + 7, LINE, 0.3);
+    });
+    y += 12.5;
+  });
+
+  var X = { g: m + 1, s: m + 15, e: m + 36, n: m + 62, res: m + 132, pv: m + 160 };
+  y += 1.5;
+  lab(ctx, 'Partie', X.g, y, 2.5); lab(ctx, 'Seuil', X.s, y, 2.5); lab(ctx, 'Effectif', X.e, y, 2.5);
+  lab(ctx, 'Nom du scénario', X.n, y, 2.5); lab(ctx, 'Résultat (V/D/N)', X.res, y, 2.5); lab(ctx, 'PV de campagne', X.pv, y, 2.5);
+  y += 2.2;
+  var rh = 6.0;
+  GAMES.forEach(function (g, i) {
+    if (i % 2 === 0) { ctx.fillStyle = PALE2; ctx.fillRect(m, y, inner, rh); }
+    ctx.fillStyle = GREY; ctx.font = F('700', 3.3); ctx.fillText(String(i + 1), X.g, y + 4.2);
+    ctx.fillStyle = INK; ctx.font = F('700', 3.4); ctx.fillText(String(g[0]), X.s, y + 4.2); ctx.fillText(String(g[1]), X.e, y + 4.2);
+    y += rh;
+  });
+  ctx.fillStyle = PALE; ctx.fillRect(m, y, inner, 6.4);
+  lab(ctx, 'Total des points de victoire de campagne', X.pv - 3, y + 4.4, 2.6, GREY, 'right');
+  y += 6.4;
+
+  var lx = m, lw = 90, rx = m + 98, top = y + 10;
+  lab(ctx, 'Coffre', lx, top, 2.8, RED);
+  function coffre(yy, icon, a1, a2) {
+    (icon === 'g' ? gem : coin)(ctx, lx + 2.2, yy - 1.1, 1.9);
+    lab(ctx, a1, lx + 6, yy, 2.5);
+    hline(ctx, lx + 6 + a1.length * 2.0 + 3, lx + 44, yy + 1, LINE, 0.3);
+    lab(ctx, a2, lx + 48, yy, 2.5);
+    hline(ctx, lx + 48 + a2.length * 2.0 + 3, lx + lw, yy + 1, LINE, 0.3);
+  }
+  coffre(top + 8, 'd', 'Total :', 'Non dépensés :');
+  coffre(top + 16, 'g', 'Total :', 'Non dépensée :');
+  var hy = top + 25;
+  lab(ctx, 'Héraldique', lx, hy, 2.8, RED);
+  ctx.strokeStyle = GREY; ctx.lineWidth = 0.3; ctx.strokeRect(lx, hy + 2.5, lw, 40);
+  ctx.strokeStyle = LINE; ctx.lineWidth = 0.2; ctx.strokeRect(lx + 1.4, hy + 3.9, lw - 2.8, 37.2);
+  var ay = hy + 51;
+  lab(ctx, 'Arsenal', lx, ay, 2.8, RED);
+  for (var ly = ay + 7; ly < PH - 12; ly += 7) hline(ctx, lx, lx + lw, ly, LINE, 0.25);
+
+  lab(ctx, 'Histoire de la bande et notes d’exploration', rx, top, 2.8, RED);
+  for (var ny = top + 7; ny < PH - 12; ny += 7) hline(ctx, rx, r, ny, LINE, 0.25);
+
+  ctx.textAlign = 'left'; ctx.fillStyle = GREY; ctx.font = F('500', 2.7); ctx.fillText(info.title + ' · ' + V.fr, m, PH - 7);
+  ctx.textAlign = 'right'; ctx.fillText('Trench Crusade · campagne', r, PH - 7); ctx.textAlign = 'left';
+  return cv;
+}
+
+/* ── Fiche de personnage (A5, face avant) ── */
+var XP = 'scscsscsscssscsssc';
+function sheetCanvas(d, imgs, info) {
+  var a = newCanvas(W, H), cv = a[0], ctx = a[1], art = imgs && imgs[d.type] || null;
+  frame(ctx);
+  var y0 = M + 1, aw = 36, ah = 40, ax = W - M - aw, lw = ax - M - 4, inner = W - 2 * M;
+
+  ctx.save(); rrect(ctx, ax, y0, aw, ah, 2.6); ctx.clip();
+  ctx.fillStyle = PALE2; ctx.fillRect(ax, y0, aw, ah);
+  if (art) { var sc = Math.max(aw / art.width, ah / art.height), iw = art.width * sc, ih = art.height * sc; ctx.drawImage(art, ax + (aw - iw) / 2, y0 + (ah - ih) * 0.3, iw, ih); }
+  ctx.restore();
+  ctx.strokeStyle = RED; ctx.lineWidth = 0.5; rrect(ctx, ax, y0, aw, ah, 2.6); ctx.stroke();
+
+  lab(ctx, 'Nom', M, y0 + 3.6, 2.5);
+  if (d.cname) { ctx.fillStyle = RED; ctx.font = F('400', 6.4, HEAD); ctx.fillText(fit(ctx, d.cname, lw, F('400', 6.4, HEAD)), M, y0 + 13); }
+  hline(ctx, M, M + lw, y0 + 15, GREY, 0.4);
+  lab(ctx, 'Figurine', M, y0 + 22, 2.5);
+  ctx.fillStyle = INK; ctx.font = F('700', 4.1); ctx.fillText(fit(ctx, d.tname + (d.elite ? ' · ÉLITE' : ''), lw - 30, F('700', 4.1)), M, y0 + 29);
+  hline(ctx, M, M + lw - 26, y0 + 31, GREY, 0.4);
+  lab(ctx, 'Coût', M + lw - 23, y0 + 22, 2.5);
+  money(ctx, M + lw, y0 + 29, d.cost.d, 'd', 4.4);
+  hline(ctx, M + lw - 23, M + lw, y0 + 31, GREY, 0.4);
+  if (d.cost.g) money(ctx, M + lw, y0 + 36.5, d.cost.g, 'g', 3.6);
+
+  var ty = y0 + ah + 5, wts = [1.5, 1, 1.3, 1, 1], tw = wts.reduce(function (p, q) { return p + q; }, 0), cx = M;
+  d.stats.forEach(function (c, i) {
+    var cw = inner * wts[i] / tw;
+    ctx.fillStyle = PALE; ctx.fillRect(cx, ty, cw - 0.6, 6.2);
+    ctx.fillStyle = RED; ctx.font = F('800', 3.3); ctx.fillText(c[0], cx + 1.6, ty + 4.4);
+    ctx.fillStyle = PALE2; ctx.fillRect(cx, ty + 6.8, cw - 0.6, 8.4);
+    ctx.fillStyle = INK; ctx.font = F('700', 4.2); ctx.fillText(c[1], cx + 1.6, ty + 12.4);
+    cx += cw;
+  });
+  var yy = ty + 15.2;
+  if (d.ccNote) { ctx.font = F('italic 400', 2.8); ctx.fillStyle = GREY; ctx.fillText('* Corps à corps : ' + d.ccNote, M, yy + 3.4); yy += 4.4; }
+
+  var xy = yy + 7;
+  lab(ctx, 'Expérience', M, xy, 2.6);
+  ctx.font = F('italic 400', 2.5); ctx.fillStyle = GREY; ctx.fillText('cercle : jet d’Avancement', M + 23, xy);
+  var sz = 4.3, gp = 0.95, tx = M, tyy = xy + 2.2;
+  XP.split('').forEach(function (ch, i) {
+    var on = i < (d.xp || 0);
+    if (ch === 's') { ctx.strokeStyle = GREY; ctx.lineWidth = 0.35; ctx.strokeRect(tx, tyy, sz, sz); if (on) { ctx.fillStyle = INK; ctx.fillRect(tx + 0.8, tyy + 0.8, sz - 1.6, sz - 1.6); } }
+    else { ctx.fillStyle = on ? RED : DOT; ctx.beginPath(); ctx.arc(tx + sz / 2, tyy + sz / 2, sz / 2, 0, 6.2832); ctx.fill(); }
+    tx += sz + gp;
+  });
+  var sx = M + 100;
+  lab(ctx, 'Cicatrices', sx, xy, 2.6);
+  [0, 1].forEach(function (i) {
+    ctx.strokeStyle = GREY; ctx.lineWidth = 0.35; ctx.strokeRect(sx + i * 8, tyy - 0.9, 6.2, 6.2);
+    if (i < (d.scars || 0)) { ctx.strokeStyle = RED; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(sx + i * 8 + 0.9, tyy); ctx.lineTo(sx + i * 8 + 5.3, tyy + 4.4); ctx.moveTo(sx + i * 8 + 5.3, tyy); ctx.lineTo(sx + i * 8 + 0.9, tyy + 4.4); ctx.stroke(); }
+  });
+  ctx.font = F('italic 400', 2.3); ctx.fillStyle = (d.scars || 0) >= 3 ? RED : GREY; ctx.fillText((d.scars || 0) >= 3 ? '3 cicatrices : la figurine est renvoyée' : 'la 3ᵉ renvoie la figurine', sx, tyy + 8.6);
+
+  var bottom = H - 15, ey = tyy + 13;
+  lab(ctx, 'Équipement', M, ey, 3, RED); ey += 3.2;
+  var n = d.rows.length, minBox = 56, pitch = n ? Math.max(3.8, Math.min(4.9, (bottom - ey - minBox) / n)) : 0, es = 3.4;
+  d.rows.forEach(function (r) {
+    var ry = ey + pitch * 0.74;
+    ctx.fillStyle = INK; ctx.font = F('700', es * Math.min(1, pitch / 4.6)); ctx.fillText(r.fr, M, ry);
+    var nw = ctx.measureText(r.fr).width, short = (r.detail || '').split(' · ').slice(0, 2).join(' · ');
+    if (short) { ctx.font = F('400', 2.7); ctx.fillStyle = GREY; ctx.fillText(fit(ctx, short, inner - 24 - nw - 3, F('400', 2.7)), M + nw + 2.4, ry); }
+    money(ctx, W - M, ry, r.cost, r.cur, es * Math.min(1, pitch / 4.6));
+    hline(ctx, M, W - M, ey + pitch, LINE, 0.18);
+    ey += pitch;
+  });
+  ey += 3.5;
+
+  var avail = bottom - ey, h1 = Math.max(20, Math.round(avail * 0.44 * 2) / 2), gap = 3.2, h2 = avail - h1 - gap;
+  var kit = (d.extra || []).map(function (k) { return k.name + (k.cost ? ' (' + k.cost + (k.cur === 'g' ? ' gloire' : ' ducats') + ')' : ''); });
+  var apt = []; if (d.sk) apt.push('Compétences : ' + d.sk); if (d.inj) apt.push('Blessures : ' + d.inj);
+  writeBox(ctx, M, ey, inner, h1, 'Battlekit', 'armes et équipement gagnés hors liste', kit);
+  writeBox(ctx, M, ey + h1 + gap, inner, h2, 'Aptitudes, compétences et blessures', '', apt);
+
+  foot(ctx, info.title + ' · ' + d.variant);
+  return cv;
+}
+
+/* ── Mots-clés et règles (A5, face arrière) ── */
+function drawKeys(ctx, d, f, paint, defs) {
+  var inner = W - 2 * M, y = M + 1;
+  var bodyS = 3.35 * f, lh = 4.15 * f;
+  function head(txt) {
+    if (paint) { ctx.fillStyle = RED; ctx.font = F('800', 3 * f); ctx.fillText(spaced(txt), M, y); }
+    y += 4.2 * f;
+  }
+  if (paint) {
+    ctx.fillStyle = RED; ctx.font = F('400', 7.4, HEAD); ctx.fillText(fit(ctx, (d.cname || d.tname).toUpperCase(), inner, F('400', 7.4, HEAD)), M, y + 7);
+    ctx.fillStyle = GREY; ctx.font = F('500', 3.2); ctx.fillText('Mots-clés et règles · ' + d.tname + (d.elite ? ' · ÉLITE' : ''), M, y + 12.2);
+    ctx.strokeStyle = RED; ctx.lineWidth = 0.45; ctx.beginPath(); ctx.moveTo(M, y + 15.2); ctx.lineTo(W - M, y + 15.2); ctx.stroke();
+  }
+  y += 22;
+
+  head('Mots-clés de la figurine');
+  y += flow(ctx, [{ t: d.kw.join(' · '), f: F('700', bodyS), c: INK }], M, y, inner, lh, paint) + 3;
+
+  if (d.rows.length) {
+    head('Équipement');
+    var ss = 3.0 * f;
+    d.rows.forEach(function (r) {
+      var runs = [{ t: r.fr + (r.detail ? ' —' : ''), f: F('800', bodyS), c: INK }];
+      if (r.detail) runs.push({ t: r.detail, f: F('400', ss), c: GREY });
+      y += flow(ctx, runs, M, y, inner, lh, paint) + 1.3;
+    });
+    y += 1.6;
+  }
+
+  if (d.ab.length) {
+    head('Capacités');
+    d.ab.forEach(function (a) {
+      y += flow(ctx, [{ t: a.n + '.', f: F('800', bodyS), c: RED }, { t: a.t, f: F('400', bodyS), c: INK }], M, y, inner, lh, paint) + 1.8;
+    });
+    y += 1;
+  }
+
+  if (d.fx.length) {
+    head('Effets de l’équipement');
+    d.fx.forEach(function (x) {
+      x.lines.forEach(function (l, i) {
+        var runs = [];
+        if (i === 0) runs.push({ t: x.title + ' —', f: F('800', bodyS), c: INK });
+        runs.push({ t: l.n + '.', f: F('700', bodyS), c: RED }, { t: l.t, f: F('400', bodyS), c: INK });
+        y += flow(ctx, runs, M, y, inner, lh, paint) + 1.6;
+      });
+    });
+    y += 1;
+  }
+
+  if (d.kwDefs.length) {
+    var ds = 2.85 * f, dl = 3.55 * f;
+    if (defs) {
+      head('Définitions');
+      d.kwDefs.forEach(function (k) {
+        y += flow(ctx, [{ t: k.n + '.', f: F('800', ds), c: RED }, { t: k.t, f: F('400', ds), c: INK }], M, y, inner, dl, paint) + 0.9;
+      });
+    } else {
+      y += flow(ctx, [{ t: 'Définitions des mots-clés : voir la page suivante.', f: F('italic 400', ds), c: GREY }], M, y, inner, dl, paint);
+    }
+  }
+  return y;
+}
+/* ── Définitions des mots-clés qui ne tiennent pas au dos de la fiche : page A5 juste après la fiche de la figurine ── */
+function defsCanvas(d, info) {
+  var a = newCanvas(W, H), cv = a[0], ctx = a[1], inner = W - 2 * M;
+  frame(ctx);
+  function draw(f, paint) {
+    var y = M + 1, ds = 3.2 * f, dl = 4.0 * f;
+    if (paint) {
+      ctx.fillStyle = RED; ctx.font = F('400', 7.4, HEAD); ctx.fillText(fit(ctx, (d.cname || d.tname).toUpperCase(), inner, F('400', 7.4, HEAD)), M, y + 7);
+      ctx.fillStyle = GREY; ctx.font = F('500', 3.2); ctx.fillText('Définitions des mots-clés · ' + d.tname + (d.elite ? ' · ÉLITE' : ''), M, y + 12.2);
+      ctx.strokeStyle = RED; ctx.lineWidth = 0.45; ctx.beginPath(); ctx.moveTo(M, y + 15.2); ctx.lineTo(W - M, y + 15.2); ctx.stroke();
+    }
+    y += 22;
+    d.kwDefs.forEach(function (k) {
+      y += flow(ctx, [{ t: k.n + '.', f: F('800', ds), c: RED }, { t: k.t, f: F('400', ds), c: INK }], M, y, inner, dl, paint) + 1.4 * f;
+    });
+    return y;
+  }
+  var f = 1.1, limit = H - 17;
+  while (f > 0.55 && draw(f, false) > limit) f -= 0.03;
+  draw(f, true);
+  foot(ctx, info.title + ' · ' + d.variant);
+  return cv;
+}
+
+function keysCanvas(d, info) {
+  var a = newCanvas(W, H), cv = a[0], ctx = a[1];
+  frame(ctx);
+  var limit = H - 17, f = 1.08, defs = true;
+  while (f > 0.7 && drawKeys(ctx, d, f, false, true) > limit) f -= 0.03;
+  if (drawKeys(ctx, d, f, false, true) > limit) {
+    defs = false; f = 1.18;
+    while (f > 0.6 && drawKeys(ctx, d, f, false, false) > limit) f -= 0.03;
+  }
+  drawKeys(ctx, d, f, true, defs);
+  foot(ctx, info.title + ' · ' + d.variant);
+  cv._defs = defs;
+  if (!defs) cv._over = defsCanvas(d, info);
+  return cv;
+}
+
+/* ── PDF de campagne : feuille de bande puis une feuille A4 paysage par figurine ── */
+function campaignPdf(st, C, artMap, info) {
+  var list = C.cardList(st), o = info.opts || {};
+  if (!list.length) return Promise.reject(new Error('empty'));
+  var J = root.jspdf && root.jspdf.jsPDF;
+  if (!J) return Promise.reject(new Error('nolib'));
+  var band = o.band !== false;
+  return fontsReady().then(function () {
+    return loadArt(artMap).then(function (imgs) {
+      var doc = new J({ orientation: band ? 'portrait' : 'landscape', unit: 'mm', format: 'a4', compress: true }), first = !band;
+      if (band) doc.addImage(rosterPage(st, C, info).toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, PW, PH, undefined, 'FAST');
+      function pair(l, r) {
+        if (first) first = false; else doc.addPage('a4', 'landscape');
+        doc.addImage(l.toDataURL('image/jpeg', 0.93), 'JPEG', 0.25, 0, W, H, undefined, 'FAST');
+        if (r) doc.addImage(r.toDataURL('image/jpeg', 0.93), 'JPEG', 148.5 + 0.25, 0, W, H, undefined, 'FAST');
+      }
+      /* fiche à gauche, mots-clés et règles à droite ; si les définitions ne tiennent pas, une page de définitions suit. Pas de glossaire en fin de document. */
+      list.forEach(function (d) {
+        var k = keysCanvas(d, info);
+        pair(sheetCanvas(d, imgs, info), k);
+        if (k._over) pair(k._over, null);
+      });
+      return doc.output('blob');
+    });
+  });
+}
+
+root.Cards = { pdfCampaign: function (st, C, artMap, opts) { return campaignPdf(st, C, artMap, { title: 'Stosstruppen prussiens', faction: 'Nouvelle-Antioche', opts: opts }); }, glossary: glossary, render: render, pdf: pdf, shrink: shrink, loadArt: loadArt, fontsReady: fontsReady };
 })(window);
 
 </script>
@@ -2846,7 +3201,7 @@ app.addEventListener('click', function (e) {
     case 'free-rm': mutate(function () { var id = el.getAttribute('data-fid'); st.free = st.free.filter(function (f) { return f.id !== id; }); }); break;
     case 'clear': mutate(function () { st = C.newState(); ui.picker = null; }); break;
     case 'copy-list': copy(C.listText(st), 'out-list', 'Liste'); break;
-    case 'camp-open': Camp.open(C, st, art, render, { key: 'stoss-campaign-v1', title: 'Stosstruppen prussiens', file: 'campagne-stosstruppen', saveArt: saveArt, tags: campTags, options: campOpts, setOpt: campSet, fixed: campFixed }); break;
+    case 'camp-open': Camp.open(C, st, art, render, { key: 'stoss-campaign-v1', title: 'Stosstruppen prussiens', file: 'campagne-stosstruppen', saveArt: saveArt, tags: campTags, options: campOpts, setOpt: campSet, fixed: campFixed, pdf: function (v, flags) { return Cards.pdfCampaign(v, C, art, flags); } }); break;
     case 'cards': makeCards(); break;
     case 'art-set': pickArt(el.getAttribute('data-t')); break;
     case 'art-rm': delete art[el.getAttribute('data-t')]; saveArt(); render(); break;

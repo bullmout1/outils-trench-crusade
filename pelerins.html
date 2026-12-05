@@ -9,7 +9,7 @@ var XPPAT = 'scscsscsscssscsssc';
 var TABS = [['eff', 'Effectif'], ['ars', 'Arsenal'], ['apr', 'Après-partie'], ['sta', 'État de campagne'], ['log', 'Journal']];
 
 var C = null, opt = {}, art = {}, cs = null, onClose = null, host = null, appEl = null;
-var ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
+var ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, pdfBand: true, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
 
 /* ───────────── Utilitaires ───────────── */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -456,7 +456,9 @@ function etat() {
     return '<tr><td>' + esc(m.name || '—') + '</td><td>' + esc(t.fr) + (isE(m) ? ' · ÉLITE' : '') + '</td><td>' + m.xp + '</td><td>' + m.scars + '</td><td>' + (m.fld ? 'Au front' : 'Réserve') + '</td><td>' + esc(m.inj || '') + '</td></tr>';
   }).join('');
   var roster = '<section class="cp-panel"><h2>Effectif</h2><div class="cp-scroll"><table class="cp-tbl"><thead><tr><th>Nom</th><th>Type</th><th>XP</th><th>Cicatrices</th><th>État</th><th>Blessures</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
-  return stats + gamesPanel(true) + add + roster + fallenBox();
+  var pdfp = opt.pdf ? '<section class="cp-panel"><h2>Fiches de figurines (PDF)</h2><p class="cp-hint">Une feuille A4 par figurine : la fiche remplie à gauche (XP, cicatrices, équipement, blessures, compétences), les mots-clés et règles à droite. Les définitions restent sur la fiche de la figurine.</p>' +
+    '<div class="cp-row"><label class="cp-opt"><input type="checkbox" data-a="pdfband"' + (ui.pdfBand ? ' checked' : '') + '><span>Ajouter la feuille de bande en première page</span></label><button type="button" class="btn pri" data-a="pdf" data-fk="pdf">Générer le PDF</button></div></section>' : '';
+  return stats + gamesPanel(true) + add + roster + pdfp + fallenBox();
 }
 function journal() {
   var gl = '';
@@ -466,9 +468,9 @@ function journal() {
 }
 
 /* ───────────── Fichiers ───────────── */
-function browserSave(name, data) {
+function browserSave(name, data, mime) {
   try {
-    var b = new Blob([data], { type: 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a');
+    var b = new Blob([data], { type: mime || 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a');
     a.href = u; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click();
     setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 4000); return true;
   } catch (e) { return false; }
@@ -487,6 +489,26 @@ function saveFile() {
     }
     fb();
   });
+}
+function makePdf() {
+  if (!opt.pdf) return;
+  if (!cs.models.length) { say('Aucune figurine : rien à imprimer.'); return; }
+  var name = opt.file + '-fiches-' + new Date().toISOString().slice(0, 10) + '.pdf', n = cs.models.length, flags = { band: ui.pdfBand };
+  function fb(blob) { say(browserSave(name, blob, 'application/pdf') ? 'PDF téléchargé (' + n + ' fiche' + (n > 1 ? 's' : '') + ').' : 'Enregistrement impossible.'); }
+  var dl = null;
+  try { dl = window.claude && claude.use ? Promise.resolve(claude.use('downloads')).catch(function () { return null; }) : Promise.resolve(null); } catch (e) { dl = Promise.resolve(null); }
+  dl.then(function (d) {
+    var pick = (!d && window.showSaveFilePicker) ? window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Fichier PDF', accept: { 'application/pdf': ['.pdf'] } }] }).catch(function (e) { return e && e.name === 'AbortError' ? 'cancel' : null; }) : Promise.resolve(null);
+    return pick.then(function (h) {
+      if (h === 'cancel') { say('Enregistrement annulé.'); return; }
+      say('Préparation des fiches…');
+      return opt.pdf(view(), flags).then(function (blob) {
+        if (d) return d.save({ filename: name, data: blob }).then(function () { say('PDF enregistré (' + n + ' fiche' + (n > 1 ? 's' : '') + ').'); }, function (e) { if (e && e.code === 'declined') say('Enregistrement annulé.'); else fb(blob); });
+        if (h) return h.createWritable().then(function (w) { return w.write(blob).then(function () { return w.close(); }); }).then(function () { say('PDF enregistré (' + n + ' fiche' + (n > 1 ? 's' : '') + ').'); }, function () { fb(blob); });
+        fb(blob);
+      });
+    });
+  }).catch(function () { say('Génération du PDF impossible.'); });
 }
 function loadFile() {
   var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json,text/plain';
@@ -568,6 +590,7 @@ function onClick(e) {
       log('Renforts appelés : arsenal vidé, coffre à 0, budget ' + cs.reinf + ' ducats');
     }); break;
     case 'reinf-cancel': mutate(function () { cs.reinf = null; log('Renforts annulés (arsenal et coffre restent vidés)'); }); break;
+    case 'pdf': makePdf(); break;
     case 'gadd': {
       var gs_ = String(ui.drf.gs || '').trim().slice(0, 60), gr_ = ui.drf.gr || '', gv_ = Math.max(0, Math.round(+ui.drf.gv) || 0);
       if (!gs_ && !gr_ && !gv_) { say('Renseigne au moins le scénario, le résultat ou les PV.'); break; }
@@ -614,6 +637,7 @@ function onChange(e) {
     case 'promo': if (m) mutate(function () { m.promo = el.checked; }); break;
     case 'gm': mutate(function () { var k = el.getAttribute('data-k'); cs.draft[k] = el.value; }); break;
     case 'drf': ui.drf[el.getAttribute('data-k')] = el.value; break;
+    case 'pdfband': ui.pdfBand = el.checked; break;
     case 'optfree': ui.optFree = el.checked; render(); break;
     case 'mopt': if (m && opt.setOpt) {
       var ok_ = el.getAttribute('data-k'), val_ = el.type === 'checkbox' ? el.checked : el.value;
@@ -715,7 +739,7 @@ function open(core, list, artMap, closeCb, options) {
   cs = loadSaved() ? sanitizeCs(loadSaved()) : null;
   if (cs && !C.VARIANTS[cs.variant]) cs = null;
   if (!host.__bound) { host.addEventListener('click', onClick); host.addEventListener('change', onChange); host.addEventListener('toggle', function (e) { var d = e.target; if (d && d.getAttribute && d.getAttribute('data-rmid')) ui.rmo[d.getAttribute('data-rmid')] = d.open; }, true); host.__bound = true; }
-  ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
+  ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, pdfBand: true, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
   appEl.hidden = true; host.hidden = false;
   render(); window.scrollTo(0, 0);
 }
@@ -1578,7 +1602,8 @@ function cardData(st, m) {
     id: m.id, type: m.type, faction: FACTION, cname: m.name || '', tname: t.fr, name: m.name || t.fr, en: t.en + (m.name ? ' · ' + t.fr : ''), variant: VARIANTS[st.variant].fr,
     elite: isElite(st, m), base: baseCost(st, m), cost: c,
     stats: [['Mouvement', p.mv], ['Tir', p.tir], ['Corps à corps', p.cc], ['Armure', p.arm === 0 ? '0' : '–' + Math.abs(p.arm)], ['Socle', p.base]],
-    kwDefs: kwDefs(allKw), ccNote: p.ccNote, rows: rows, ab: p.ab, fx: fx, kw: p.kw, desc: t.desc
+    kwDefs: kwDefs(allKw), ccNote: p.ccNote, rows: rows, ab: p.ab, fx: fx, kw: p.kw, desc: t.desc,
+    xp: m.xp | 0, scars: m.scars | 0, inj: m.inj || '', sk: m.sk || '', extra: m.extra || []
   };
 }
 function cardList(st) {
@@ -2335,11 +2360,25 @@ function foot(ctx, left) {
   ctx.fillText(left, M, H - 9.2);
   ctx.textAlign = 'right'; ctx.fillText('Trench Crusade · campagne', W - M, H - 9.2); ctx.textAlign = 'left';
 }
-function writeBox(ctx, x, y, w, h, title, sub) {
+function writeBox(ctx, x, y, w, h, title, sub, lines) {
   ctx.strokeStyle = GREY; ctx.lineWidth = 0.3; rrect(ctx, x, y, w, h, 1.8); ctx.stroke();
   lab(ctx, title, x + 2.6, y + 4.4, 2.9, RED);
   if (sub) { ctx.font = F('italic 400', 2.7); ctx.fillStyle = GREY; ctx.fillText(sub, x + 2.6 + (title.length * 2.05) + 3, y + 4.4); }
   for (var ly = y + 11.5; ly < y + h - 2; ly += 6.4) hline(ctx, x + 2.6, x + w - 2.6, ly, LINE, 0.2);
+  /* texte déjà rempli (suivi de campagne) : une ligne d'écriture par ligne de texte */
+  var rows = [], fnt = F('500', 3.1), mw = w - 5.2;
+  ctx.font = fnt;
+  (lines || []).forEach(function (t) {
+    var cur = '';
+    String(t).split(/\s+/).forEach(function (wd) {
+      var tt = cur ? cur + ' ' + wd : wd;
+      if (cur && ctx.measureText(tt).width > mw) { rows.push(cur); cur = wd; } else cur = tt;
+    });
+    if (cur) rows.push(cur);
+  });
+  var ty = y + 10.6, cap = Math.max(0, Math.floor((y + h - 2 - (y + 11.5)) / 6.4) + 1);
+  ctx.fillStyle = INK; ctx.font = fnt;
+  rows.slice(0, cap).forEach(function (t, i) { ctx.fillText(t, x + 2.6, ty + i * 6.4); });
 }
 
 /* ── Feuille de bande ── */
@@ -2447,15 +2486,19 @@ function sheetCanvas(d, imgs, info) {
   lab(ctx, 'Expérience', M, xy, 2.6);
   ctx.font = F('italic 400', 2.5); ctx.fillStyle = GREY; ctx.fillText('cercle : jet d’Avancement', M + 23, xy);
   var sz = 4.3, gp = 0.95, tx = M, tyy = xy + 2.2;
-  XP.split('').forEach(function (ch) {
-    if (ch === 's') { ctx.strokeStyle = GREY; ctx.lineWidth = 0.35; ctx.strokeRect(tx, tyy, sz, sz); }
-    else { ctx.fillStyle = DOT; ctx.beginPath(); ctx.arc(tx + sz / 2, tyy + sz / 2, sz / 2, 0, 6.2832); ctx.fill(); }
+  XP.split('').forEach(function (ch, i) {
+    var on = i < (d.xp || 0);
+    if (ch === 's') { ctx.strokeStyle = GREY; ctx.lineWidth = 0.35; ctx.strokeRect(tx, tyy, sz, sz); if (on) { ctx.fillStyle = INK; ctx.fillRect(tx + 0.8, tyy + 0.8, sz - 1.6, sz - 1.6); } }
+    else { ctx.fillStyle = on ? RED : DOT; ctx.beginPath(); ctx.arc(tx + sz / 2, tyy + sz / 2, sz / 2, 0, 6.2832); ctx.fill(); }
     tx += sz + gp;
   });
   var sx = M + 100;
   lab(ctx, 'Cicatrices', sx, xy, 2.6);
-  [0, 1].forEach(function (i) { ctx.strokeStyle = GREY; ctx.lineWidth = 0.35; ctx.strokeRect(sx + i * 8, tyy - 0.9, 6.2, 6.2); });
-  ctx.font = F('italic 400', 2.3); ctx.fillStyle = GREY; ctx.fillText('la 3ᵉ renvoie la figurine', sx, tyy + 8.6);
+  [0, 1].forEach(function (i) {
+    ctx.strokeStyle = GREY; ctx.lineWidth = 0.35; ctx.strokeRect(sx + i * 8, tyy - 0.9, 6.2, 6.2);
+    if (i < (d.scars || 0)) { ctx.strokeStyle = RED; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(sx + i * 8 + 0.9, tyy); ctx.lineTo(sx + i * 8 + 5.3, tyy + 4.4); ctx.moveTo(sx + i * 8 + 5.3, tyy); ctx.lineTo(sx + i * 8 + 0.9, tyy + 4.4); ctx.stroke(); }
+  });
+  ctx.font = F('italic 400', 2.3); ctx.fillStyle = (d.scars || 0) >= 3 ? RED : GREY; ctx.fillText((d.scars || 0) >= 3 ? '3 cicatrices : la figurine est renvoyée' : 'la 3ᵉ renvoie la figurine', sx, tyy + 8.6);
 
   var bottom = H - 15, ey = tyy + 13;
   lab(ctx, 'Équipement', M, ey, 3, RED); ey += 3.2;
@@ -2472,8 +2515,10 @@ function sheetCanvas(d, imgs, info) {
   ey += 3.5;
 
   var avail = bottom - ey, h1 = Math.max(20, Math.round(avail * 0.44 * 2) / 2), gap = 3.2, h2 = avail - h1 - gap;
-  writeBox(ctx, M, ey, inner, h1, 'Battlekit', 'armes et équipement gagnés hors liste');
-  writeBox(ctx, M, ey + h1 + gap, inner, h2, 'Aptitudes, compétences et blessures');
+  var kit = (d.extra || []).map(function (k) { return k.name + (k.cost ? ' (' + k.cost + (k.cur === 'g' ? ' gloire' : ' ducats') + ')' : ''); });
+  var apt = []; if (d.sk) apt.push('Compétences : ' + d.sk); if (d.inj) apt.push('Blessures : ' + d.inj);
+  writeBox(ctx, M, ey, inner, h1, 'Battlekit', 'armes et équipement gagnés hors liste', kit);
+  writeBox(ctx, M, ey + h1 + gap, inner, h2, 'Aptitudes, compétences et blessures', '', apt);
 
   foot(ctx, info.title + ' · ' + d.variant);
   return cv;
@@ -2537,11 +2582,35 @@ function drawKeys(ctx, d, f, paint, defs) {
         y += flow(ctx, [{ t: k.n + '.', f: F('800', ds), c: RED }, { t: k.t, f: F('400', ds), c: INK }], M, y, inner, dl, paint) + 0.9;
       });
     } else {
-      y += flow(ctx, [{ t: 'Définitions des mots-clés : voir la page « Glossaire » en fin de document.', f: F('italic 400', ds), c: GREY }], M, y, inner, dl, paint);
+      y += flow(ctx, [{ t: 'Définitions des mots-clés : voir la page suivante.', f: F('italic 400', ds), c: GREY }], M, y, inner, dl, paint);
     }
   }
   return y;
 }
+/* ── Définitions des mots-clés qui ne tiennent pas au dos de la fiche : page A5 juste après la fiche de la figurine ── */
+function defsCanvas(d, info) {
+  var a = newCanvas(W, H), cv = a[0], ctx = a[1], inner = W - 2 * M;
+  frame(ctx);
+  function draw(f, paint) {
+    var y = M + 1, ds = 3.2 * f, dl = 4.0 * f;
+    if (paint) {
+      ctx.fillStyle = RED; ctx.font = F('400', 7.4, HEAD); ctx.fillText(fit(ctx, (d.cname || d.tname).toUpperCase(), inner, F('400', 7.4, HEAD)), M, y + 7);
+      ctx.fillStyle = GREY; ctx.font = F('500', 3.2); ctx.fillText('Définitions des mots-clés · ' + d.tname + (d.elite ? ' · ÉLITE' : ''), M, y + 12.2);
+      ctx.strokeStyle = RED; ctx.lineWidth = 0.45; ctx.beginPath(); ctx.moveTo(M, y + 15.2); ctx.lineTo(W - M, y + 15.2); ctx.stroke();
+    }
+    y += 22;
+    d.kwDefs.forEach(function (k) {
+      y += flow(ctx, [{ t: k.n + '.', f: F('800', ds), c: RED }, { t: k.t, f: F('400', ds), c: INK }], M, y, inner, dl, paint) + 1.4 * f;
+    });
+    return y;
+  }
+  var f = 1.1, limit = H - 17;
+  while (f > 0.55 && draw(f, false) > limit) f -= 0.03;
+  draw(f, true);
+  foot(ctx, info.title + ' · ' + d.variant);
+  return cv;
+}
+
 function keysCanvas(d, info) {
   var a = newCanvas(W, H), cv = a[0], ctx = a[1];
   frame(ctx);
@@ -2554,39 +2623,38 @@ function keysCanvas(d, info) {
   drawKeys(ctx, d, f, true, defs);
   foot(ctx, info.title + ' · ' + d.variant);
   cv._defs = defs;
+  if (!defs) cv._over = defsCanvas(d, info);
   return cv;
 }
 
 /* ── PDF de campagne : feuille de bande puis une feuille A4 paysage par figurine ── */
 function campaignPdf(st, C, artMap, info) {
-  var list = C.cardList(st);
+  var list = C.cardList(st), o = info.opts || {};
   if (!list.length) return Promise.reject(new Error('empty'));
   var J = root.jspdf && root.jspdf.jsPDF;
   if (!J) return Promise.reject(new Error('nolib'));
+  var band = o.band !== false;
   return fontsReady().then(function () {
     return loadArt(artMap).then(function (imgs) {
-      var doc = new J({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-      doc.addImage(rosterPage(st, C, info).toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, PW, PH, undefined, 'FAST');
-      var need = {};
+      var doc = new J({ orientation: band ? 'portrait' : 'landscape', unit: 'mm', format: 'a4', compress: true }), first = !band;
+      if (band) doc.addImage(rosterPage(st, C, info).toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, PW, PH, undefined, 'FAST');
       function pair(l, r) {
-        doc.addPage('a4', 'landscape');
+        if (first) first = false; else doc.addPage('a4', 'landscape');
         doc.addImage(l.toDataURL('image/jpeg', 0.93), 'JPEG', 0.25, 0, W, H, undefined, 'FAST');
         if (r) doc.addImage(r.toDataURL('image/jpeg', 0.93), 'JPEG', 148.5 + 0.25, 0, W, H, undefined, 'FAST');
       }
+      /* fiche à gauche, mots-clés et règles à droite ; si les définitions ne tiennent pas, une page de définitions suit. Pas de glossaire en fin de document. */
       list.forEach(function (d) {
         var k = keysCanvas(d, info);
-        if (!k._defs) d.kwDefs.forEach(function (x) { need[x.key] = x; });
         pair(sheetCanvas(d, imgs, info), k);
+        if (k._over) pair(k._over, null);
       });
-      var rest = Object.keys(need).map(function (k) { return need[k]; });
-      rest.sort(function (p, q) { return p.n.replace(/[^A-ZÀ-Ý]/g, '').localeCompare(q.n.replace(/[^A-ZÀ-Ý]/g, ''), 'fr'); });
-      if (rest.length) { var g = glossary(rest); for (var i = 0; i < g.length; i += 2) pair(g[i], g[i + 1]); }
       return doc.output('blob');
     });
   });
 }
 
-root.Cards = { pdfCampaign: function (st, C, artMap) { return campaignPdf(st, C, artMap, { title: 'Proc. de l’Affliction sacrée', faction: 'Pèlerins des tranchées' }); }, glossary: glossary, render: render, pdf: pdf, shrink: shrink, loadArt: loadArt, fontsReady: fontsReady };
+root.Cards = { pdfCampaign: function (st, C, artMap, opts) { return campaignPdf(st, C, artMap, { title: 'Proc. de l’Affliction sacrée', faction: 'Pèlerins des tranchées', opts: opts }); }, glossary: glossary, render: render, pdf: pdf, shrink: shrink, loadArt: loadArt, fontsReady: fontsReady };
 })(window);
 
 </script>
@@ -3030,7 +3098,7 @@ app.addEventListener('click', function (e) {
     case 'cards': makeCards(); break;
     case 'camp-open':
       if (!window.Camp) { say('Module de campagne indisponible.'); break; }
-      Camp.open(C, st, art, render, { key: 'pilgrims-campaign-v1', title: 'Procession de l’Affliction sacrée', file: 'campagne-pelerins', saveArt: saveArt, options: campOpts, setOpt: campSet, fixed: campFixed });
+      Camp.open(C, st, art, render, { key: 'pilgrims-campaign-v1', title: 'Procession de l’Affliction sacrée', file: 'campagne-pelerins', saveArt: saveArt, options: campOpts, setOpt: campSet, fixed: campFixed, pdf: function (v, flags) { return Cards.pdfCampaign(v, C, art, flags); } });
       break;
     case 'art-set': pickArt(el.getAttribute('data-t')); break;
     case 'art-rm': delete art[el.getAttribute('data-t')]; saveArt(); render(); break;
