@@ -9,7 +9,7 @@ var XPPAT = 'scscsscsscssscsssc';
 var TABS = [['eff', 'Effectif'], ['ars', 'Arsenal'], ['apr', 'Après-partie'], ['log', 'Journal']];
 
 var C = null, opt = {}, art = {}, cs = null, onClose = null, host = null, appEl = null;
-var ui = { tab: 'eff', buy: null, all: false, free: false, optFree: false, drf: {}, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
+var ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
 
 /* ───────────── Utilitaires ───────────── */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -341,7 +341,7 @@ function picker(m) {
   if (!html) html = '<p class="cp-none">Rien d’achetable pour l’instant.</p>';
   return '<div class="cp-picker"><div class="cp-ph"><strong>' + (m ? 'Acheter pour ' + esc(mLabel(m)) : 'Acheter pour l’arsenal') + '</strong>' +
     '<label class="cp-opt"><input type="checkbox" data-a="free"' + (ui.free ? ' checked' : '') + '><span>Sans payer (trouvaille, cadeau)</span></label>' +
-    '<label class="cp-opt"><input type="checkbox" data-a="all"' + (ui.all ? ' checked' : '') + '><span>Tout afficher</span></label></div>' + html +
+    '<label class="cp-opt"><input type="checkbox" data-a="all"' + (ui.all ? ' checked' : '') + '><span>Tout afficher (même les objets interdits)</span></label></div>' + html +
     (hidden ? '<p class="cp-none">' + hidden + ' objet' + (hidden > 1 ? 's' : '') + ' masqué' + (hidden > 1 ? 's' : '') + ' (non autorisé' + (hidden > 1 ? 's' : '') + ' pour cette figurine). Coche « Tout afficher » pour voir pourquoi.</p>' : '') + '</div>';
 }
 
@@ -683,7 +683,7 @@ function open(core, list, artMap, closeCb, options) {
   cs = loadSaved() ? sanitizeCs(loadSaved()) : null;
   if (cs && !C.VARIANTS[cs.variant]) cs = null;
   if (!host.__bound) { host.addEventListener('click', onClick); host.addEventListener('change', onChange); host.addEventListener('toggle', function (e) { var d = e.target; if (d && d.getAttribute && d.getAttribute('data-rmid')) ui.rmo[d.getAttribute('data-rmid')] = d.open; }, true); host.__bound = true; }
-  ui = { tab: 'eff', buy: null, all: false, free: false, optFree: false, drf: {}, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
+  ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
   appEl.hidden = true; host.hidden = false;
   render(); window.scrollTo(0, 0);
 }
