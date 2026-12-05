@@ -1,4 +1,4 @@
-# Atelier Trench Crusade
+# Outils Trench Crusade
 
 Constructeurs de bande et suivi de campagne pour Trench Crusade (outils non officiels, en français).
 
