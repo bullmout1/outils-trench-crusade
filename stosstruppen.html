@@ -221,7 +221,7 @@ details.rules summary { cursor: pointer; font-weight: 700; }
 
 var GAMES = [[700, 10], [800, 11], [900, 12], [1000, 13], [1100, 14], [1200, 15], [1300, 16], [1400, 17], [1500, 18], [1600, 19], [1700, 20], [1800, 22]];
 var XPPAT = 'scscsscsscssscsssc';
-var TABS = [['eff', 'Effectif'], ['ars', 'Arsenal'], ['apr', 'Après-partie'], ['log', 'Journal']];
+var TABS = [['eff', 'Effectif'], ['ars', 'Arsenal'], ['apr', 'Après-partie'], ['sta', 'État de campagne'], ['log', 'Journal']];
 
 var C = null, opt = {}, art = {}, cs = null, onClose = null, host = null, appEl = null;
 var ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
@@ -453,6 +453,7 @@ function body() {
   if (ui.tab === 'eff') h += effectif();
   else if (ui.tab === 'ars') h += arsenal();
   else if (ui.tab === 'apr') h += apres();
+  else if (ui.tab === 'sta') h += etat();
   else h += journal();
   return h;
 }
@@ -646,16 +647,34 @@ function apres() {
 }
 
 var RES = { V: 'Victoire', N: 'Nul', D: 'Défaite' };
-function gamesPanel() {
+function gamesPanel(edit) {
   var dr = cs.draft || {}, cur = (dr.scen || dr.res || dr.vp) ? '<tr class="cp-cur"><td>' + cs.game + '</td><td>' + esc(dr.scen || '') + ' <span class="cp-sub2">(en cours)</span></td><td>' + esc(RES[dr.res] || '') + '</td><td>' + esc(dr.vp || '') + '</td></tr>' : '';
-  if (!cs.games.length && !cur) return '';
+  if (!cs.games.length && !cur && !edit) return '';
   var pv = cs.games.reduce(function (t, g) { return t + (+g.vp || 0); }, 0), w = cs.games.filter(function (g) { return g.res === 'V'; }).length, n = cs.games.filter(function (g) { return g.res === 'N'; }).length, d = cs.games.filter(function (g) { return g.res === 'D'; }).length;
   return '<section class="cp-panel"><h2>Parties jouées</h2>' + (cs.games.length ? '<p class="cp-hint">' + cs.games.length + ' partie' + (cs.games.length > 1 ? 's' : '') + ' : ' + w + ' victoire' + (w > 1 ? 's' : '') + ', ' + n + ' nul' + (n > 1 ? 's' : '') + ', ' + d + ' défaite' + (d > 1 ? 's' : '') + ' · ' + pv + ' PV de campagne au total</p>' : '') +
-    '<table class="cp-tbl"><thead><tr><th>n°</th><th>Scénario</th><th>Résultat</th><th>PV</th></tr></thead><tbody>' +
-    cs.games.map(function (g) { return '<tr><td>' + g.n + '</td><td>' + esc(g.scen) + '</td><td>' + esc(RES[g.res] || g.res) + '</td><td>' + g.vp + '</td></tr>'; }).join('') + cur + '</tbody></table></section>';
+    '<table class="cp-tbl"><thead><tr><th>n°</th><th>Scénario</th><th>Résultat</th><th>PV</th>' + (edit ? '<th></th>' : '') + '</tr></thead><tbody>' +
+    cs.games.map(function (g, i) { return '<tr><td>' + g.n + '</td><td>' + esc(g.scen) + '</td><td class="cp-res ' + esc(g.res) + '">' + esc(RES[g.res] || g.res) + '</td><td>' + g.vp + '</td>' + (edit ? '<td><button type="button" class="cp-phx" data-a="gdel" data-i="' + i + '" aria-label="Supprimer la partie ' + g.n + '">supprimer</button></td>' : '') + '</tr>'; }).join('') + cur + '</tbody></table></section>';
+}
+function etat() {
+  var g = cs.games, pv = g.reduce(function (t, x) { return t + (+x.vp || 0); }, 0), w = g.filter(function (x) { return x.res === 'V'; }).length, n = g.filter(function (x) { return x.res === 'N'; }).length, d = g.filter(function (x) { return x.res === 'D'; }).length;
+  var G = game(), tot = rosterTotal();
+  function st(lab, val, sub) { return '<div class="cp-st"><span class="cp-lab">' + lab + '</span><b>' + val + '</b>' + (sub ? '<span class="cp-sub2">' + sub + '</span>' : '') + '</div>'; }
+  var stats = '<section class="cp-panel"><h2>État de campagne</h2><div class="cp-stats">' +
+    st('Prochaine partie', 'n° ' + cs.game, 'seuil ' + G[0] + ' ducats') + st('Parties jouées', g.length, w + ' V · ' + n + ' N · ' + d + ' D') + st('PV de campagne', pv, g.length ? 'moyenne ' + (Math.round(pv / g.length * 10) / 10) + ' par partie' : '') +
+    st('Coffre', cs.duc + IC('d'), cs.glo + ' ' + IC('g') + ' de gloire') + st('Effectif', cs.models.length + ' fig.', tot + ' ducats') + st('Mémorial', cs.fallen.length, cs.fallen.length ? 'figurines perdues' : 'aucune perte') + '</div></section>';
+  var add = '<section class="cp-panel"><h2>Ajouter une partie jouée</h2><p class="cp-hint">Pour noter une partie passée ou corriger le récapitulatif. Les parties terminées avec « Terminer la phase » s’ajoutent seules.</p>' +
+    '<div class="cp-custom"><input type="text" maxlength="60" placeholder="Scénario joué" aria-label="Scénario joué" data-a="drf" data-k="gs" value="' + esc(ui.drf.gs || '') + '"><select aria-label="Résultat" data-a="drf" data-k="gr"><option value="">Résultat</option>' +
+    [['V', 'Victoire'], ['N', 'Nul'], ['D', 'Défaite']].map(function (r) { return '<option value="' + r[0] + '"' + (ui.drf.gr === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') +
+    '</select><input type="number" min="0" placeholder="PV de campagne" aria-label="PV de campagne" data-a="drf" data-k="gv" value="' + esc(ui.drf.gv || '') + '"><button type="button" class="btn sm" data-a="gadd" data-fk="gadd">Ajouter</button></div></section>';
+  var rows = sorted(cs.models).map(function (m) {
+    var t = C.TYPES[m.type];
+    return '<tr><td>' + esc(m.name || '—') + '</td><td>' + esc(t.fr) + (isE(m) ? ' · ÉLITE' : '') + '</td><td>' + m.xp + '</td><td>' + m.scars + '</td><td>' + (m.fld ? 'Au front' : 'Réserve') + '</td><td>' + esc(m.inj || '') + '</td></tr>';
+  }).join('');
+  var roster = '<section class="cp-panel"><h2>Effectif</h2><div class="cp-scroll"><table class="cp-tbl"><thead><tr><th>Nom</th><th>Type</th><th>XP</th><th>Cicatrices</th><th>État</th><th>Blessures</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+  return stats + gamesPanel(true) + add + roster + fallenBox();
 }
 function journal() {
-  var gl = gamesPanel();
+  var gl = '';
   return gl + '<section class="cp-panel"><h2>Journal</h2>' + (cs.log.length ? '<ul class="cp-log">' + cs.log.map(function (l) { return '<li><span class="cp-g">P' + l.g + '</span>' + esc(l.t) + '</li>'; }).join('') + '</ul>' : '<p class="cp-none">Rien pour l’instant.</p>') + '</section>' +
     '<section class="cp-panel"><h2>Sauvegarde</h2><div class="cp-row"><button type="button" class="btn pri" data-a="save-file" data-fk="save-file">Enregistrer la campagne</button><button type="button" class="btn" data-a="load-file" data-fk="load-file">Charger un fichier</button>' +
     '<button type="button" class="btn danger" data-a="end-camp">' + (ui.confirm === 'endcamp' ? 'Confirmer : effacer la campagne' : 'Effacer la campagne') + '</button></div></section>';
@@ -764,6 +783,18 @@ function onClick(e) {
       log('Renforts appelés : arsenal vidé, coffre à 0, budget ' + cs.reinf + ' ducats');
     }); break;
     case 'reinf-cancel': mutate(function () { cs.reinf = null; log('Renforts annulés (arsenal et coffre restent vidés)'); }); break;
+    case 'gadd': {
+      var gs_ = String(ui.drf.gs || '').trim().slice(0, 60), gr_ = ui.drf.gr || '', gv_ = Math.max(0, Math.round(+ui.drf.gv) || 0);
+      if (!gs_ && !gr_ && !gv_) { say('Renseigne au moins le scénario, le résultat ou les PV.'); break; }
+      ui.drf.gs = ''; ui.drf.gr = ''; ui.drf.gv = '';
+      mutate(function () { var nn = cs.games.reduce(function (t, x) { return Math.max(t, x.n); }, 0) + 1; cs.games.push({ n: nn, scen: gs_, res: gr_, vp: gv_ }); log('Partie ajoutée au récapitulatif : ' + (gs_ || 'sans nom') + (gr_ ? ' (' + RES[gr_] + ')' : '') + ', ' + gv_ + ' PV'); });
+      break;
+    }
+    case 'gdel': {
+      var gi = +el.getAttribute('data-i');
+      if (cs.games[gi]) mutate(function () { var x = cs.games.splice(gi, 1)[0]; log('Partie retirée du récapitulatif : ' + (x.scen || 'sans nom')); });
+      break;
+    }
     case 'loot': {
       var rl = Math.round(+document.getElementById('ex-roll').value);
       if (!(rl > 0)) { say('Entre le jet d’exploration.'); break; }
@@ -854,6 +885,7 @@ function css() {
     '.cp-en{display:block;font-size:12.5px;color:var(--muted,#5b5650);letter-spacing:.04em;padding-left:6px}',
     '.cp-ctools{display:flex;gap:10px;align-items:center;font:400 22px var(--f-display,serif)}',
     '.cp-cb{padding:10px 14px 14px;display:grid;gap:10px}.cp-line{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}',
+    '.cp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.cp-st{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line,#cfc9be);border-radius:3px;background:var(--bg,#f3f0ea)}.cp-st b{font:400 26px/1.1 var(--f-display,Georgia,serif);color:var(--ink,#1d1b19)}.cp-res.V{color:var(--ok,#2b7a4b);font-weight:700}.cp-res.D{color:var(--bad,#b3261e);font-weight:700}.cp-scroll{overflow-x:auto}.cp-tbl td:last-child .cp-phx{position:static}',
     '.cp-opt.off{opacity:.55;cursor:not-allowed}.cp-optbar{margin:0 0 10px}.cp-opt{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:15px}.cp-opt input{width:17px;height:17px;accent-color:var(--blood,#8c1c1c);margin:0}',
     '.cp-lab{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#5b5650);font-weight:800}.cp-lab.sp{margin-left:10px}',
     '.cp-xp{min-width:1.6em;text-align:center;font-size:18px}',
