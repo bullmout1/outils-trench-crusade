@@ -33,6 +33,9 @@ h2{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute
 .desc{margin:6px 0 0;color:var(--muted);font-size:16px}
 a.go{font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-blood);background:var(--blood);padding:10px 16px;border-radius:3px;text-decoration:none;white-space:nowrap}
 a.go:hover{filter:brightness(1.1)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+a.go.alt{background:transparent;color:var(--blood);border:2px solid var(--blood);padding:8px 14px}
+a.go.alt:hover{background:var(--blood);color:var(--on-blood);filter:none}
 a:focus-visible{outline:3px solid var(--blood);outline-offset:2px}
 .demo{margin:16px 0 0}
 .demo img{width:100%;border:1px solid var(--line);border-radius:3px;background:var(--bg)}
@@ -43,7 +46,7 @@ a.shot:hover{border-color:var(--blood)}
 a.shot img{width:100%;aspect-ratio:8/5;object-fit:cover;object-position:top}
 a.shot span{display:block;padding:6px 10px;font-size:13.5px;font-weight:700;border-top:1px solid var(--line)}
 .note{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px}
-@media (max-width:520px){.name{font-size:28px}a.go{width:100%;text-align:center}}
+@media (max-width:520px){.name{font-size:28px}.acts{width:100%}a.go{flex:1;text-align:center}}
 </style>
 </head>
 <body>
@@ -69,7 +72,7 @@ a.shot span{display:block;padding:6px 10px;font-size:13.5px;font-weight:700;bord
   <article class="tool" id="raiders">
     <div class="th">
       <div><h3 class="name">Raiders hérétiques navals</h3><p class="desc">Légions hérétiques, variantes de bande (Bande standard, Chœur noyé, Banc du Léviathan), armurerie complète, cartes PDF et suivi de campagne.</p></div>
-      <a class="go" href="raiders.html">Ouvrir l’outil</a>
+      <div class="acts"><a class="go" href="raiders.html">Ouvrir l’outil</a><a class="go alt" href="raiders.html" download="raiders-heretiques.html" title="Télécharger le fichier pour l’ouvrir hors ligne">Télécharger</a></div>
     </div>
     <figure class="demo"><img src="img/demo-raiders.gif" width="720" height="458" loading="lazy" alt="Démonstration animée : ajout d’une figurine et d’un équipement, puis suivi de campagne avec XP, arsenal et après-partie"><figcaption>Démo : de la liste au suivi de campagne</figcaption></figure>
     <div class="shots">
@@ -82,7 +85,7 @@ a.shot span{display:block;padding:6px 10px;font-size:13.5px;font-weight:700;bord
   <article class="tool" id="pelerins">
     <div class="th">
       <div><h3 class="name">Procession de l’Affliction sacrée</h3><p class="desc">Pèlerins des tranchées : liste, armurerie, cartes PDF et suivi de campagne avec XP, cicatrices et après-partie guidée.</p></div>
-      <a class="go" href="pelerins.html">Ouvrir l’outil</a>
+      <div class="acts"><a class="go" href="pelerins.html">Ouvrir l’outil</a><a class="go alt" href="pelerins.html" download="pelerins.html" title="Télécharger le fichier pour l’ouvrir hors ligne">Télécharger</a></div>
     </div>
     <figure class="demo"><img src="img/demo-pelerins.gif" width="720" height="458" loading="lazy" alt="Démonstration animée : ajout d’une figurine et d’un équipement, puis suivi de campagne avec XP, arsenal et après-partie"><figcaption>Démo : de la liste au suivi de campagne</figcaption></figure>
     <div class="shots">
@@ -95,7 +98,7 @@ a.shot span{display:block;padding:6px 10px;font-size:13.5px;font-weight:700;bord
   <article class="tool" id="stoss">
     <div class="th">
       <div><h3 class="name">Stosstruppen prussiens</h3><p class="desc">Nouvelle-Antioche : équipes de tir, mercenaires payés en gloire, cartes PDF et suivi de campagne.</p></div>
-      <a class="go" href="stosstruppen.html">Ouvrir l’outil</a>
+      <div class="acts"><a class="go" href="stosstruppen.html">Ouvrir l’outil</a><a class="go alt" href="stosstruppen.html" download="stosstruppen.html" title="Télécharger le fichier pour l’ouvrir hors ligne">Télécharger</a></div>
     </div>
     <figure class="demo"><img src="img/demo-stoss.gif" width="720" height="458" loading="lazy" alt="Démonstration animée : ajout d’une figurine et d’un équipement, puis suivi de campagne avec XP, arsenal et après-partie"><figcaption>Démo : de la liste au suivi de campagne</figcaption></figure>
     <div class="shots">
