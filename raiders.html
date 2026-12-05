@@ -9,7 +9,7 @@ var XPPAT = 'scscsscsscssscsssc';
 var TABS = [['eff', 'Effectif'], ['ars', 'Arsenal'], ['apr', 'Après-partie'], ['log', 'Journal']];
 
 var C = null, opt = {}, art = {}, cs = null, onClose = null, host = null, appEl = null;
-var ui = { tab: 'eff', buy: null, all: false, free: false, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
+var ui = { tab: 'eff', buy: null, all: false, free: false, optFree: false, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
 
 /* ───────────── Utilitaires ───────────── */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -32,6 +32,7 @@ function itemOf(k) {
   if (k.it && C.ITEMS[k.it]) return C.ITEMS[k.it];
   return { id: 'custom', fr: k.name || 'Objet', en: '', cat: 'gear', cost: +k.cost || 0, cur: k.cur === 'g' ? 'g' : 'd', kw: [], hands: 0, custom: true };
 }
+function hireCur(ty) { return C.baseCur ? C.baseCur({ type: ty }) : 'd'; }
 function itemCost(it) { return C.costOf ? C.costOf(view(), it).n : it.cost; }
 function sellPrice(k) { var it = itemOf(k); return Math.ceil(itemCost(it) / 2); }
 function isE(m) { return !!(C.isElite(view(), m) || m.promo); }
@@ -260,8 +261,32 @@ function kitRow(m, label, cost, cur, kind, idx) {
 }
 function effectif() {
   var cards = sorted(cs.models).map(card).join('');
+  var optbar = opt.options ? '<label class="cp-opt cp-optbar"><input type="checkbox" data-a="optfree"' + (ui.optFree ? ' checked' : '') + '><span>Options sans coût (correction de fiche)</span></label>' : '';
   var rec = recruit();
-  return '<div class="cp-cards">' + (cards || '<p class="cp-empty">Plus aucune figurine dans l’effectif.</p>') + '</div>' + rec + fallenBox();
+  return optbar + '<div class="cp-cards">' + (cards || '<p class="cp-empty">Plus aucune figurine dans l’effectif.</p>') + '</div>' + rec + fallenBox();
+}
+/* ───────────── Options de figurine (Infiltrateur, Légionnaire, Armure abyssale…) ─────────────
+   Fournies par l'outil hôte : opt.options(m, view) → liste de {k, label, kind:'check'|'select', on|value, off, why, choices}
+   et opt.setOpt(m, k, val, view, dry). Le coût est la différence de modelCost avant/après. */
+function optList(m) { try { return opt.options ? (opt.options(m, view()) || []) : []; } catch (e) { return []; } }
+function optDiff(m, k, val) {
+  var before = mCost(m).d, cl = JSON.parse(JSON.stringify(m));
+  try { opt.setOpt(cl, k, val, view(), true); } catch (e) { return 0; }
+  return mCost(cl).d - before;
+}
+function optionsHtml(m) {
+  var list = optList(m), fx = opt.fixed ? (opt.fixed(m, view()) || []) : [];
+  if (!list.length && !fx.length) return '';
+  var h = list.map(function (o) {
+    var base = ' data-a="mopt" data-mid="' + m.id + '" data-k="' + o.k + '"';
+    if (o.kind === 'select') {
+      return '<label class="cp-opt">' + esc(o.label) + ' <select' + base + (o.off ? ' disabled' : '') + '>' + o.choices.map(function (c) { return '<option value="' + esc(c[0]) + '"' + (String(c[0]) === String(o.value) ? ' selected' : '') + '>' + esc(c[1]) + '</option>'; }).join('') + '</select></label>';
+    }
+    var d = o.on ? 0 : optDiff(m, o.k, true), pr = (!o.on && d > 0 && !ui.optFree) ? ' <span class="cp-sub2">+' + d + '</span>' : '';
+    return '<label class="cp-opt' + (o.off ? ' off' : '') + '"' + (o.why ? ' title="' + esc(o.why) + '"' : '') + '><input type="checkbox"' + base + (o.on ? ' checked' : '') + (o.off ? ' disabled' : '') + '><span>' + esc(o.label) + pr + (o.off && o.why ? ' <span class="cp-sub2">(' + esc(o.why) + ')</span>' : '') + '</span></label>';
+  }).join('');
+  return (h ? '<div class="cp-line cp-mopts"><span class="cp-lab">Options</span>' + h + '</div>' : '') +
+    (fx.length ? '<div class="cp-line"><span class="cp-lab">Inclus</span><span class="cp-sub2">' + fx.map(esc).join(' · ') + '</span></div>' : '');
 }
 function card(m) {
   var t = C.TYPES[m.type], c = mCost(m), el = isE(m), eqs = '';
@@ -279,11 +304,11 @@ function card(m) {
     '<button type="button" class="btn sm" data-a="drop" data-k="retire" data-mid="' + m.id + '">' + (conf('retire') ? 'Confirmer : retraite, équipement à l’arsenal' : 'Retraite (équipement → arsenal)') + '</button></div></details>';
   return '<article class="cp-card' + (m.fld ? '' : ' off') + '"><div class="cp-ch">' + photo(m.type) +
     '<div class="cp-tt"><input class="namein" type="text" maxlength="40" value="' + esc(m.name) + '" placeholder="Nom du perso" aria-label="Nom du perso" data-a="name" data-mid="' + m.id + '">' +
-    '<span class="cp-en">' + esc(t.fr) + (el ? ' · ÉLITE' : '') + '</span></div>' +
+    '<span class="cp-en">' + esc(t.fr) + (el ? ' · ÉLITE' : '') + (opt.tags ? opt.tags(m).map(function (x) { return ' · ' + esc(x); }).join('') : '') + '</span></div>' +
     '<div class="cp-ctools">' + money(c.d, 'd') + (c.g ? money(c.g, 'g') : '') + '</div></div>' +
     '<div class="cp-cb"><div class="cp-line"><label class="cp-opt"><input type="checkbox" data-a="fld" data-mid="' + m.id + '"' + (m.fld ? ' checked' : '') + '><span>Au front</span></label>' +
     (C.isElite(view(), m) ? '' : '<label class="cp-opt"><input type="checkbox" data-a="promo" data-mid="' + m.id + '"' + (m.promo ? ' checked' : '') + '><span>Promu ÉLITE</span></label>') + '</div>' +
-    '<div class="cp-line"><span class="cp-lab">XP</span>' + xpTrack(m) + '<span class="cp-dim">' + m.xp + ' · ' + circlesOn(m) + ' avancement' + (circlesOn(m) > 1 ? 's' : '') + '</span></div>' +
+    optionsHtml(m) + '<div class="cp-line"><span class="cp-lab">XP</span>' + xpTrack(m) + '<span class="cp-dim">' + m.xp + ' · ' + circlesOn(m) + ' avancement' + (circlesOn(m) > 1 ? 's' : '') + '</span></div>' +
     '<div class="cp-line"><span class="cp-lab">Cicatrices</span><span class="cp-scars">' + scars + '</span></div>' +
     '<ul class="cp-kits">' + (eqs || '<li class="cp-none">Aucun équipement.</li>') + '</ul>' +
     '<div class="cp-line">' + sel + '<button type="button" class="btn sm" data-a="buyopen" data-mid="' + m.id + '" data-fk="by-' + m.id + '" aria-expanded="' + open + '">' + (open ? 'Fermer' : '+ Acheter pour cette figurine') + '</button></div>' +
@@ -295,7 +320,7 @@ function card(m) {
 
 /* Sélecteur d'achat : pour une figurine (m) ou pour l'arsenal (m = null) */
 function picker(m) {
-  var html = '', hidden = 0, free = ui.free && !m ? true : false;
+  var html = '', hidden = 0, free = !!ui.free;
   C.CAT_ORDER.forEach(function (cat) {
     var rows = '', n = 0;
     Object.keys(C.ITEMS).forEach(function (id) {
@@ -303,7 +328,7 @@ function picker(m) {
       var r = m ? canEquip(m, it, true) : limitOk(it), cost = itemCost(it);
       var pay_ = free || canPay(cost, it.cur);
       var ok = r.ok && pay_, why = !r.ok ? r.reason : (!pay_ ? (cs.reinf != null && it.cur === 'g' ? 'Gloire indisponible pendant les renforts' : 'Fonds insuffisants') : '');
-      if (!ok && !ui.all) { hidden++; return; }
+      if (!r.ok && !ui.all) { hidden++; return; }
       n++;
       rows += '<button type="button" class="cp-pk" data-a="buy" data-item="' + id + '"' + (m ? ' data-mid="' + m.id + '"' : '') + ' data-fk="pk-' + (m ? m.id : 'a') + '-' + id + '"' + (ok ? '' : ' disabled') + '>' +
         '<span><span class="cp-nm">' + esc(it.fr) + '</span> <span class="cp-sub2">' + esc(C.itemTypeText(it)) + (kwOf(it).length ? ' · ' + esc(kwOf(it).join(', ')) : '') + '</span></span>' + (free ? '<span class="cp-cost">gratuit</span>' : money(cost, it.cur)) +
@@ -313,18 +338,18 @@ function picker(m) {
   });
   if (!html) html = '<p class="cp-none">Rien d’achetable pour l’instant.</p>';
   return '<div class="cp-picker"><div class="cp-ph"><strong>' + (m ? 'Acheter pour ' + esc(mLabel(m)) : 'Acheter pour l’arsenal') + '</strong>' +
-    (m ? '' : '<label class="cp-opt"><input type="checkbox" data-a="free"' + (ui.free ? ' checked' : '') + '><span>Trouvaille gratuite</span></label>') +
+    '<label class="cp-opt"><input type="checkbox" data-a="free"' + (ui.free ? ' checked' : '') + '><span>Sans payer (trouvaille, cadeau)</span></label>' +
     '<label class="cp-opt"><input type="checkbox" data-a="all"' + (ui.all ? ' checked' : '') + '><span>Tout afficher</span></label></div>' + html +
-    (hidden ? '<p class="cp-none">' + hidden + ' objet' + (hidden > 1 ? 's' : '') + ' masqué' + (hidden > 1 ? 's' : '') + '.</p>' : '') + '</div>';
+    (hidden ? '<p class="cp-none">' + hidden + ' objet' + (hidden > 1 ? 's' : '') + ' masqué' + (hidden > 1 ? 's' : '') + ' (non autorisé' + (hidden > 1 ? 's' : '') + ' pour cette figurine). Coche « Tout afficher » pour voir pourquoi.</p>' : '') + '</div>';
 }
 
 function recruit() {
   var V = C.VARIANTS[cs.variant];
   var rows = C.TYPE_ORDER.map(function (ty) {
     var lim = V.lim[ty]; if (!lim || lim[1] === 0) return '';
-    var n = cs.models.filter(function (m) { return m.type === ty; }).length, cost = C.baseCost(view(), { type: ty }), full = n >= lim[1], ok = !full && canPay(cost, 'd');
+    var n = cs.models.filter(function (m) { return m.type === ty; }).length, cost = C.baseCost(view(), { type: ty }), cur = hireCur(ty), full = n >= lim[1], ok = !full && canPay(cost, cur);
     return '<li><span><b>' + esc(C.TYPES[ty].fr) + '</b> <span class="cp-sub2">' + n + (lim[1] < 99 ? ' / ' + lim[1] : '') + '</span></span>' +
-      '<button type="button" class="btn sm" data-a="hire" data-t="' + ty + '" data-fk="hire-' + ty + '"' + (ok ? '' : ' disabled') + '>' + (full ? 'Max' : '+ ' + cost) + '</button></li>';
+      '<button type="button" class="btn sm" data-a="hire" data-t="' + ty + '" data-fk="hire-' + ty + '"' + (ok ? '' : ' disabled') + '>' + (full ? 'Max' : '+ ' + cost + (cur === 'g' ? ' ✳' : '')) + '</button></li>';
   }).join('');
   return '<section class="cp-panel"><h2>Recruter une figurine</h2><p class="cp-hint">Paiement depuis le coffre' + (cs.reinf != null ? ' (budget de renforts)' : '') + '. Même règles de limites qu’à la création.</p><ul class="cp-hire">' + rows + '</ul></section>';
 }
@@ -471,14 +496,14 @@ function onClick(e) {
     case 'unequip': if (m) mutate(function () { var k = toArsenal(m, el.getAttribute('data-kind') === 'eq' ? 'eq' : 'extra', +el.getAttribute('data-i')); log(itemOf(k).fr + ' : ' + mLabel(m) + ' → arsenal'); }); break;
     case 'buyopen': ui.buy = (ui.buy === mid) ? null : mid; render(); break;
     case 'buy': {
-      var it = C.ITEMS[el.getAttribute('data-item')], tgt = m, free = ui.free && !tgt;
+      var it = C.ITEMS[el.getAttribute('data-item')], tgt = m, free = !!ui.free;
       if (!it) break;
       var r = tgt ? canEquip(tgt, it, true) : limitOk(it), cost = itemCost(it);
       if (!r.ok) { say(r.reason); break; }
       if (!free && !canPay(cost, it.cur)) { say('Fonds insuffisants.'); break; }
       mutate(function () {
         if (!free) pay(cost, it.cur, 'Achat : ' + it.fr + (tgt ? ' pour ' + mLabel(tgt) : ''));
-        else log('Trouvaille : ' + it.fr + ' (arsenal)');
+        else log('Trouvaille : ' + it.fr + (tgt ? ' pour ' + mLabel(tgt) : ' (arsenal)'));
         if (tgt) tgt.eq.push(it.id); else cs.arsenal.push({ u: uid(), it: it.id });
       });
       break;
@@ -498,9 +523,9 @@ function onClick(e) {
     }
     case 'hire': mutate(function () {
       var ty = el.getAttribute('data-t'), lim = C.VARIANTS[cs.variant].lim[ty], n = cs.models.filter(function (x) { return x.type === ty; }).length, cost = C.baseCost(view(), { type: ty });
-      if (n >= lim[1] || !canPay(cost, 'd')) return;
+      var hc = hireCur(ty); if (n >= lim[1] || !canPay(cost, hc)) return;
       var nm = C.newModel(ty); nm.xp = 0; nm.scars = 0; nm.inj = ''; nm.sk = ''; nm.ooc = false; nm.fld = true; nm.promo = false; nm.extra = []; nm.scarDone = false;
-      cs.models.push(nm); pay(cost, 'd', 'Recrue : ' + C.TYPES[ty].fr);
+      cs.models.push(nm); pay(cost, hc, 'Recrue : ' + C.TYPES[ty].fr);
     }); break;
     case 'drop': if (m && armed(el.getAttribute('data-k') + m.id)) mutate(function () { dropModel(m, el.getAttribute('data-k')); }); break;
     case 'surv': if (m) { ui.rolls[m.id] = d6(); render(); } break;
@@ -544,6 +569,18 @@ function onChange(e) {
     case 'game': mutate(function () { cs.game = num(el.value, 1, GAMES.length, cs.game); }); break;
     case 'fld': if (m) mutate(function () { m.fld = el.checked; }); break;
     case 'promo': if (m) mutate(function () { m.promo = el.checked; }); break;
+    case 'optfree': ui.optFree = el.checked; render(); break;
+    case 'mopt': if (m && opt.setOpt) {
+      var ok_ = el.getAttribute('data-k'), val_ = el.type === 'checkbox' ? el.checked : el.value;
+      var lab_ = (optList(m).filter(function (o) { return o.k === ok_; })[0] || { label: ok_ }).label;
+      var d_ = optDiff(m, ok_, val_), paid = d_ > 0 && !ui.optFree;
+      if (paid && !canPay(d_, 'd')) { say('Fonds insuffisants : ' + d_ + ' ducats nécessaires.'); render(); break; }
+      mutate(function () {
+        opt.setOpt(m, ok_, val_, view(), false);
+        if (paid) pay(d_, 'd', mLabel(m) + ' : ' + lab_);
+        else log(mLabel(m) + ' : ' + lab_ + (el.type === 'checkbox' ? (val_ ? ' ajouté' : ' retiré') : ' → ' + val_) + (ui.optFree ? ' (sans coût)' : ''));
+      });
+    } break;
     case 'ooc': if (m) mutate(function () { m.ooc = el.checked; if (!el.checked) { m.scarDone = false; delete ui.rolls[m.id]; } }); break;
     case 'name': if (m) mutate(function () { m.name = el.value.trim().slice(0, 40); }); break;
     case 'inj': if (m) mutate(function () { m.inj = el.value.slice(0, 200); }); break;
@@ -588,7 +625,7 @@ function css() {
     '.cp-en{display:block;font-size:12.5px;color:var(--muted,#5b5650);letter-spacing:.04em;padding-left:6px}',
     '.cp-ctools{display:flex;gap:10px;align-items:center;font:400 22px var(--f-display,serif)}',
     '.cp-cb{padding:10px 14px 14px;display:grid;gap:10px}.cp-line{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}',
-    '.cp-opt{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:15px}.cp-opt input{width:17px;height:17px;accent-color:var(--blood,#8c1c1c);margin:0}',
+    '.cp-opt.off{opacity:.55;cursor:not-allowed}.cp-optbar{margin:0 0 10px}.cp-opt{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:15px}.cp-opt input{width:17px;height:17px;accent-color:var(--blood,#8c1c1c);margin:0}',
     '.cp-lab{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#5b5650);font-weight:800}.cp-lab.sp{margin-left:10px}',
     '.cp-xp{min-width:1.6em;text-align:center;font-size:18px}',
     '.cp-xt{display:inline-flex;flex-wrap:wrap;gap:4px 3px}.cp-xb{width:24px;height:24px;padding:0;border:2px solid var(--muted,#5b5650);background:transparent;border-radius:3px;cursor:pointer}.cp-xb.c{border-radius:50%}.cp-xb.gp{margin-right:6px}.cp-xb.on{background:var(--blood,#8c1c1c);border-color:var(--blood,#8c1c1c)}',
@@ -2817,6 +2854,48 @@ function tools(tot, issues) {
 }
 
 /* ───────────── Actions ───────────── */
+
+/* Options de figurine pour le suivi de campagne */
+function campOpts(m, v) {
+  var o = [], M = v.models;
+  if (m.type === 'raider') {
+    var rs = M.filter(function (x) { return x.type === 'raider'; }), legs = rs.filter(function (x) { return x.leg; }).length;
+    var can = !!m.leg || (legs + 1 <= rs.length - legs - 1);
+    o.push({ k: 'leg', kind: 'check', label: 'Légionnaire', on: !!m.leg, off: !can, why: can ? '' : 'pas plus de Légionnaires que de Pillards' });
+    if (m.leg) o.push({ k: 'legStat', kind: 'select', label: 'Caractéristique +1', value: m.legStat === 'melee' ? 'melee' : 'ranged', choices: [['ranged', 'Tir'], ['melee', 'Corps à corps']] });
+  }
+  if (m.type === 'anointed' && v.variant === 'shoal') {
+    var oe = M.some(function (x) { return x !== m && x.type === 'anointed' && x.elite; });
+    o.push({ k: 'elite', kind: 'check', label: 'ÉLITE', on: !!m.elite, off: !m.elite && oe, why: !m.elite && oe ? 'un seul Oint ÉLITE' : '' });
+  }
+  if (m.type === 'commando') {
+    var hr = C.hasReinforced(m);
+    o.push({ k: 'abyss', kind: 'check', label: 'Armure abyssale', on: !!C.abyssOn(m), off: !hr, why: hr ? '' : 'nécessite l’Armure renforcée' });
+  }
+  if (m.type === 'chorister') {
+    o.push({ k: 'bell', kind: 'check', label: 'Cloche du Léviathan', on: !!m.bell, off: false, why: '' });
+    if (v.variant === 'choir') {
+      var oc = M.some(function (x) { return x !== m && x.type === 'chorister' && x.chorus; });
+      o.push({ k: 'chorus', kind: 'check', label: 'Chœur du Léviathan', on: !!m.chorus, off: !m.chorus && oc, why: !m.chorus && oc ? 'déjà pris' : '' });
+    }
+  }
+  if (m.type === 'seahag') o.push({ k: 'mines', kind: 'check', label: 'Mines infernales', on: !!m.mines, off: false, why: '' });
+  if (!C.isElite(v, m) && m.type !== 'commando') {
+    var infs = M.filter(function (x) { return C.infOn(v, x); }).length, canI = !!m.inf || infs < 3;
+    o.push({ k: 'inf', kind: 'check', label: 'Infiltrateur', on: !!C.infOn(v, m), off: !canI, why: canI ? '' : '3 maximum' });
+  }
+  return o;
+}
+function campSet(m, k, val, v, dry) {
+  if (k === 'legStat') { m.legStat = val === 'melee' ? 'melee' : 'ranged'; return; }
+  m[k] = !!val;
+  if (k === 'chorus' && val && !dry) v.models.forEach(function (x) { if (x !== m) x.chorus = false; });
+}
+function campFixed(m) {
+  if (m.type === 'anointed') return ['Armure renforcée', 'Marque infernale'];
+  if (m.type === 'seahag') return ['Bombes infernales'];
+  return [];
+}
 function mutate(fn) { ui.example = false; ui.reset = false; ui.msg = ''; fn(); save(); render(); }
 
 /* Message d’état : on met à jour le texte en place pour ne pas perdre la sélection ni le focus. */
@@ -2977,7 +3056,7 @@ app.addEventListener('click', function (e) {
     case 'cards': makeCards(); break;
     case 'camp-open':
       if (!window.Camp) { say('Module de campagne indisponible.'); break; }
-      Camp.open(C, st, art, render, { key: 'naval-raiders-campaign-v1', title: 'Raiders hérétiques navals', file: 'campagne-raiders', saveArt: saveArt });
+      Camp.open(C, st, art, render, { key: 'naval-raiders-campaign-v1', title: 'Raiders hérétiques navals', file: 'campagne-raiders', saveArt: saveArt, options: campOpts, setOpt: campSet, fixed: campFixed });
       break;
     case 'art-set': pickArt(el.getAttribute('data-t')); break;
     case 'art-rm': delete art[el.getAttribute('data-t')]; saveArt(); render(); break;
