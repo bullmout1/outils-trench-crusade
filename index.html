@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Pirata+One&display=swap" rel="stylesheet">
 <style>
-/* Idée : un registre de campagne, une grande entrée par outil, rouge sang sur papier. */
+/* Idée : un registre de campagne, rouge sang sur papier ; chaque outil a sa démo animée et ses captures. */
 :root{--bg:#f3f0ea;--surface:#fbf9f5;--ink:#1d1b19;--muted:#5b5650;--line:#cfc9be;--blood:#8c1c1c;--on-blood:#fff;--f-display:'Pirata One',Georgia,serif;--f-body:'Alegreya Sans','Segoe UI',Arial,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171514;--surface:#211e1c;--ink:#ece7df;--muted:#a69f94;--line:#3a3532;--blood:#c24a42;--on-blood:#171514;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#171514;--surface:#211e1c;--ink:#ece7df;--muted:#a69f94;--line:#3a3532;--blood:#c24a42;--on-blood:#171514;color-scheme:dark}
@@ -15,47 +15,98 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.45 var(--f-body)}
-.wrap{max-width:860px;margin:0 auto;padding:40px 20px 56px}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1000px;margin:0 auto;padding:40px 20px 56px}
 h1{font:400 clamp(40px,8vw,64px)/1 var(--f-display);color:var(--blood);margin:0;letter-spacing:.01em;text-wrap:balance}
-.sub{margin:10px 0 0;color:var(--muted);font-size:16px}
+.sub{margin:10px 0 0;color:var(--muted);font-size:17px;max-width:60ch}
 .rule{height:3px;background:var(--blood);margin:22px 0 26px;border:0}
-h2{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:30px 0 12px;font-weight:800}
-.grid{display:grid;gap:12px}
-a.tool{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--blood);border-radius:3px;color:inherit;text-decoration:none;transition:background .15s,border-color .15s}
-a.tool:hover{background:var(--bg);border-color:var(--blood)}
-a.tool:focus-visible{outline:3px solid var(--blood);outline-offset:2px}
-.name{font:400 28px/1.1 var(--f-display);color:var(--ink)}
-.desc{grid-column:1;color:var(--muted);font-size:15.5px}
-.go{grid-row:1/3;grid-column:2;font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-blood);background:var(--blood);padding:8px 14px;border-radius:3px;white-space:nowrap}
+.hero{margin:0 0 8px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--surface)}
+.hero figcaption{padding:10px 14px;color:var(--muted);font-size:14.5px;border-top:1px solid var(--line)}
+h2{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:38px 0 14px;font-weight:800}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.how li{padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--blood);border-radius:3px;font-size:15.5px}
+.how b{display:block;font:400 22px/1.1 var(--f-display);color:var(--blood);margin-bottom:4px}
+.tool{margin:0 0 26px;padding:18px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--blood);border-radius:3px}
+.th{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.th>div{flex:1 1 380px;min-width:0}
+.name{font:400 32px/1.1 var(--f-display);color:var(--ink);margin:0}
+.desc{margin:6px 0 0;color:var(--muted);font-size:16px}
+a.go{font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-blood);background:var(--blood);padding:10px 16px;border-radius:3px;text-decoration:none;white-space:nowrap}
+a.go:hover{filter:brightness(1.1)}
+a:focus-visible{outline:3px solid var(--blood);outline-offset:2px}
+.demo{margin:16px 0 0}
+.demo img{width:100%;border:1px solid var(--line);border-radius:3px;background:var(--bg)}
+.demo figcaption{margin-top:6px;font-size:13.5px;color:var(--muted)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+a.shot{display:block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+a.shot:hover{border-color:var(--blood)}
+a.shot img{width:100%;aspect-ratio:8/5;object-fit:cover;object-position:top}
+a.shot span{display:block;padding:6px 10px;font-size:13.5px;font-weight:700;border-top:1px solid var(--line)}
 .note{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px}
-@media (max-width:520px){a.tool{grid-template-columns:1fr}.go{grid-row:auto;grid-column:1;justify-self:start;margin-top:6px}}
+@media (max-width:520px){.name{font-size:28px}a.go{width:100%;text-align:center}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <h1>Outils Trench Crusade</h1>
-  <p class="sub">Constructeurs de bande, cartes PDF, fiches et suivi de campagne.</p>
+  <p class="sub">Constructeurs de bande, cartes PDF et suivi de campagne en français. Tout fonctionne dans ton navigateur, sans compte.</p>
   <hr class="rule">
 
+  <figure class="hero">
+    <img src="miniature-hub.jpg" width="1200" height="630" alt="Aperçu des Outils Trench Crusade : Raiders hérétiques et Pèlerins">
+    <figcaption>Voici l’aperçu qui s’affiche quand tu colles un lien dans Discord.</figcaption>
+  </figure>
+
+  <h2>Ce que font les outils</h2>
+  <ul class="how">
+    <li><b>Liste</b>Armurerie, limites de bande et budget contrôlés au fur et à mesure.</li>
+    <li><b>Cartes PDF</b>Une carte A5 par figurine, avec profil, règles et mots-clés.</li>
+    <li><b>Campagne</b>Coffre, arsenal, XP, cicatrices, après-partie guidée et journal.</li>
+    <li><b>Sauvegarde</b>Tout reste dans ton navigateur ; export et import par fichier.</li>
+  </ul>
+
   <h2>Constructeurs de bande</h2>
-  <div class="grid">
-    <a class="tool" href="raiders.html">
-      <span class="name">Raiders hérétiques navals</span>
-      <span class="desc">Légions hérétiques · variantes de bande · cartes, fiches et suivi de campagne</span>
-      <span class="go">Ouvrir</span>
-    </a>
-    <a class="tool" href="pelerins.html">
-      <span class="name">Procession de l’Affliction sacrée</span>
-      <span class="desc">Pèlerins des tranchées · cartes, fiches et suivi de campagne</span>
-      <span class="go">Ouvrir</span>
-    </a>
-    <a class="tool" href="stosstruppen.html">
-      <span class="name">Stosstruppen prussiens</span>
-      <span class="desc">Nouvelle-Antioche · mercenaires · cartes, fiches et suivi de campagne</span>
-      <span class="go">Ouvrir</span>
-    </a>
-  </div>
-<p class="note">Règles de base : Trench Crusade v1.0.2. La mise à jour v1.1 suivra avec les règles officielles.</p>
+  <article class="tool" id="raiders">
+    <div class="th">
+      <div><h3 class="name">Raiders hérétiques navals</h3><p class="desc">Légions hérétiques, variantes de bande (Bande standard, Chœur noyé, Banc du Léviathan), armurerie complète, cartes PDF et suivi de campagne.</p></div>
+      <a class="go" href="raiders.html">Ouvrir l’outil</a>
+    </div>
+    <figure class="demo"><img src="img/demo-raiders.gif" width="720" height="458" loading="lazy" alt="Démonstration animée : ajout d’une figurine et d’un équipement, puis suivi de campagne avec XP, arsenal et après-partie"><figcaption>Démo : de la liste au suivi de campagne</figcaption></figure>
+    <div class="shots">
+      <a class="shot" href="img/raiders-liste.jpg" target="_blank" rel="noopener"><img src="img/raiders-liste.jpg" width="1280" height="800" loading="lazy" alt="Raiders hérétiques navals : Liste de bande"><span>Liste de bande</span></a>
+      <a class="shot" href="img/raiders-campagne.jpg" target="_blank" rel="noopener"><img src="img/raiders-campagne.jpg" width="1280" height="800" loading="lazy" alt="Raiders hérétiques navals : Campagne : effectif et XP"><span>Campagne : effectif et XP</span></a>
+      <a class="shot" href="img/raiders-arsenal.jpg" target="_blank" rel="noopener"><img src="img/raiders-arsenal.jpg" width="1280" height="800" loading="lazy" alt="Raiders hérétiques navals : Campagne : arsenal"><span>Campagne : arsenal</span></a>
+      <a class="shot" href="img/raiders-apres-partie.jpg" target="_blank" rel="noopener"><img src="img/raiders-apres-partie.jpg" width="1280" height="800" loading="lazy" alt="Raiders hérétiques navals : Campagne : après-partie"><span>Campagne : après-partie</span></a>
+    </div>
+  </article>
+  <article class="tool" id="pelerins">
+    <div class="th">
+      <div><h3 class="name">Procession de l’Affliction sacrée</h3><p class="desc">Pèlerins des tranchées : liste, armurerie, cartes PDF et suivi de campagne avec XP, cicatrices et après-partie guidée.</p></div>
+      <a class="go" href="pelerins.html">Ouvrir l’outil</a>
+    </div>
+    <figure class="demo"><img src="img/demo-pelerins.gif" width="720" height="458" loading="lazy" alt="Démonstration animée : ajout d’une figurine et d’un équipement, puis suivi de campagne avec XP, arsenal et après-partie"><figcaption>Démo : de la liste au suivi de campagne</figcaption></figure>
+    <div class="shots">
+      <a class="shot" href="img/pelerins-liste.jpg" target="_blank" rel="noopener"><img src="img/pelerins-liste.jpg" width="1280" height="800" loading="lazy" alt="Procession de l’Affliction sacrée : Liste de bande"><span>Liste de bande</span></a>
+      <a class="shot" href="img/pelerins-campagne.jpg" target="_blank" rel="noopener"><img src="img/pelerins-campagne.jpg" width="1280" height="800" loading="lazy" alt="Procession de l’Affliction sacrée : Campagne : effectif et XP"><span>Campagne : effectif et XP</span></a>
+      <a class="shot" href="img/pelerins-arsenal.jpg" target="_blank" rel="noopener"><img src="img/pelerins-arsenal.jpg" width="1280" height="800" loading="lazy" alt="Procession de l’Affliction sacrée : Campagne : arsenal"><span>Campagne : arsenal</span></a>
+      <a class="shot" href="img/pelerins-apres-partie.jpg" target="_blank" rel="noopener"><img src="img/pelerins-apres-partie.jpg" width="1280" height="800" loading="lazy" alt="Procession de l’Affliction sacrée : Campagne : après-partie"><span>Campagne : après-partie</span></a>
+    </div>
+  </article>
+  <article class="tool" id="stoss">
+    <div class="th">
+      <div><h3 class="name">Stosstruppen prussiens</h3><p class="desc">Nouvelle-Antioche : équipes de tir, mercenaires payés en gloire, cartes PDF et suivi de campagne.</p></div>
+      <a class="go" href="stosstruppen.html">Ouvrir l’outil</a>
+    </div>
+    <figure class="demo"><img src="img/demo-stoss.gif" width="720" height="458" loading="lazy" alt="Démonstration animée : ajout d’une figurine et d’un équipement, puis suivi de campagne avec XP, arsenal et après-partie"><figcaption>Démo : de la liste au suivi de campagne</figcaption></figure>
+    <div class="shots">
+      <a class="shot" href="img/stoss-liste.jpg" target="_blank" rel="noopener"><img src="img/stoss-liste.jpg" width="1280" height="800" loading="lazy" alt="Stosstruppen prussiens : Liste de bande"><span>Liste de bande</span></a>
+      <a class="shot" href="img/stoss-campagne.jpg" target="_blank" rel="noopener"><img src="img/stoss-campagne.jpg" width="1280" height="800" loading="lazy" alt="Stosstruppen prussiens : Campagne : effectif et XP"><span>Campagne : effectif et XP</span></a>
+      <a class="shot" href="img/stoss-arsenal.jpg" target="_blank" rel="noopener"><img src="img/stoss-arsenal.jpg" width="1280" height="800" loading="lazy" alt="Stosstruppen prussiens : Campagne : arsenal"><span>Campagne : arsenal</span></a>
+      <a class="shot" href="img/stoss-apres-partie.jpg" target="_blank" rel="noopener"><img src="img/stoss-apres-partie.jpg" width="1280" height="800" loading="lazy" alt="Stosstruppen prussiens : Campagne : après-partie"><span>Campagne : après-partie</span></a>
+    </div>
+  </article>
+
+  <p class="note">Règles de base : Trench Crusade v1.0.2. La mise à jour v1.1 suivra avec les règles officielles. Outils non officiels. Clique sur une capture pour l’agrandir.</p>
 </main>
 </body>
 </html>
