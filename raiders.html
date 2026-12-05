@@ -9,7 +9,7 @@ var XPPAT = 'scscsscsscssscsssc';
 var TABS = [['eff', 'Effectif'], ['ars', 'Arsenal'], ['apr', 'Après-partie'], ['log', 'Journal']];
 
 var C = null, opt = {}, art = {}, cs = null, onClose = null, host = null, appEl = null;
-var ui = { tab: 'eff', buy: null, all: false, free: false, optFree: false, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
+var ui = { tab: 'eff', buy: null, all: false, free: false, optFree: false, drf: {}, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
 
 /* ───────────── Utilitaires ───────────── */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -154,7 +154,7 @@ function dropModel(m, kind) {
 function startFrom(src) {
   cs = {
     v: 1, variant: src.variant, game: 1, duc: 0, glo: 0, reinf: null, camp: JSON.parse(JSON.stringify(src.camp || {})),
-    models: [], arsenal: [], fallen: [], games: [], log: []
+    models: [], arsenal: [], fallen: [], games: [], draft: { scen: '', res: '', vp: '' }, log: []
   };
   src.models.forEach(function (m) {
     var c = JSON.parse(JSON.stringify(m));
@@ -188,6 +188,8 @@ function sanitizeCs(o) {
   (Array.isArray(o.fallen) ? o.fallen : []).slice(0, 200).forEach(function (f) { if (f) out.fallen.push({ name: String(f.name || '').slice(0, 60), why: String(f.why || '').slice(0, 40), g: num(f.g, 0, 99, 0) }); });
   (Array.isArray(o.games) ? o.games : []).slice(0, 40).forEach(function (g) { if (g) out.games.push({ n: num(g.n, 1, 99, 1), scen: String(g.scen || '').slice(0, 60), res: ['V', 'D', 'N'].indexOf(g.res) >= 0 ? g.res : '', vp: num(g.vp, 0, 999, 0) }); });
   (Array.isArray(o.log) ? o.log : []).slice(0, 300).forEach(function (l) { if (l) out.log.push({ g: num(l.g, 0, 99, 0), t: String(l.t || '').slice(0, 200) }); });
+  var dr = o.draft || {};
+  out.draft = { scen: String(dr.scen || '').slice(0, 60), res: ['V', 'D', 'N'].indexOf(dr.res) >= 0 ? dr.res : '', vp: dr.vp === '' || dr.vp == null ? '' : String(num(dr.vp, 0, 999, 0)) };
   return out;
 }
 
@@ -410,9 +412,9 @@ function apres() {
     '<div class="cp-row"><button type="button" class="btn danger" data-a="reinf">' + (ui.confirm === 'reinf' ? 'Confirmer : vider arsenal et coffre' : 'Appeler des renforts') + '</button></div>';
 
   var s4 = lock ? '<p class="cp-none">Impossible pendant les renforts.</p>' :
-    '<p class="cp-hint">Butin = jet d’exploration × 10 ducats. Les objets trouvés s’ajoutent gratuitement à l’arsenal (onglet Arsenal, « Trouvaille gratuite »).</p>' +
-    '<div class="cp-custom"><input id="ex-roll" type="number" min="0" placeholder="Jet d’exploration" aria-label="Jet d’exploration"><button type="button" class="btn sm" data-a="loot">Ajouter le butin</button>' +
-    '<input id="ex-deeds" type="number" min="0" placeholder="Exploits (gloire)" aria-label="Points de gloire gagnés"><button type="button" class="btn sm" data-a="deeds">Ajouter la gloire</button></div>';
+    '<p class="cp-hint">Butin = jet d’exploration × 10 ducats. Les objets trouvés s’ajoutent gratuitement à l’arsenal (onglet Arsenal, « Sans payer »).</p>' +
+    '<div class="cp-custom"><input id="ex-roll" type="number" min="0" placeholder="Jet d’exploration" aria-label="Jet d’exploration" data-a="drf" data-k="roll" value="' + esc(ui.drf.roll || '') + '"><button type="button" class="btn sm" data-a="loot">Ajouter le butin</button>' +
+    '<input id="ex-deeds" type="number" min="0" placeholder="Exploits (gloire)" aria-label="Points de gloire gagnés" data-a="drf" data-k="deeds" value="' + esc(ui.drf.deeds || '') + '"><button type="button" class="btn sm" data-a="deeds">Ajouter la gloire</button></div>';
 
   var s5 = lock ? '<p class="cp-none">Impossible pendant les renforts.</p>' :
     '<p class="cp-hint">Dans l’onglet Effectif : recruter, acheter pour une figurine, remettre à l’arsenal. Dans l’onglet Arsenal : vendre, attribuer, acheter. Retraite possible avec 2 cicatrices.</p>' +
@@ -420,15 +422,25 @@ function apres() {
 
   var G0 = game();
   var s6 = '<p class="cp-hint">Résumé de la partie ' + cs.game + ' (facultatif), puis passage à la partie ' + (cs.game + 1) + ' : seuil ' + G[0] + ' ducats, ' + G[1] + ' figurines.</p>' +
-    '<div class="cp-custom"><input id="gm-scen" type="text" maxlength="60" placeholder="Scénario joué" aria-label="Scénario joué"><select id="gm-res" aria-label="Résultat"><option value="">Résultat</option><option value="V">Victoire</option><option value="N">Nul</option><option value="D">Défaite</option></select><input id="gm-vp" type="number" min="0" placeholder="PV de campagne" aria-label="PV de campagne"></div>' +
+    '<div class="cp-custom"><input id="gm-scen" type="text" maxlength="60" placeholder="Scénario joué" aria-label="Scénario joué" data-a="gm" data-k="scen" value="' + esc(cs.draft.scen) + '"><select id="gm-res" aria-label="Résultat" data-a="gm" data-k="res"><option value="">Résultat</option>' +
+    [['V', 'Victoire'], ['N', 'Nul'], ['D', 'Défaite']].map(function (r) { return '<option value="' + r[0] + '"' + (cs.draft.res === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') +
+    '</select><input id="gm-vp" type="number" min="0" placeholder="PV de campagne" aria-label="PV de campagne" data-a="gm" data-k="vp" value="' + esc(cs.draft.vp) + '"></div>' +
     '<div class="cp-row"><button type="button" class="btn pri" data-a="endphase" data-fk="endphase">Terminer la phase et passer à la partie ' + (cs.game + 1) + '</button></div>';
 
-  return stepBox('1', 1, 'Traumas', s1) + stepBox('2', 2, 'Promotions et expérience', s2) + stepBox('3', 3, 'Renforts (facultatif)', s3) + stepBox('4', 4, 'Exploration', s4) + stepBox('5', 5, 'Intendance', s5) + stepBox('6', 6, 'Mise à jour du roster', s6);
+  return stepBox('1', 1, 'Traumas', s1) + stepBox('2', 2, 'Promotions et expérience', s2) + stepBox('3', 3, 'Renforts (facultatif)', s3) + stepBox('4', 4, 'Exploration', s4) + stepBox('5', 5, 'Intendance', s5) + stepBox('6', 6, 'Mise à jour du roster', s6) + gamesPanel();
 }
 
+var RES = { V: 'Victoire', N: 'Nul', D: 'Défaite' };
+function gamesPanel() {
+  var dr = cs.draft || {}, cur = (dr.scen || dr.res || dr.vp) ? '<tr class="cp-cur"><td>' + cs.game + '</td><td>' + esc(dr.scen || '') + ' <span class="cp-sub2">(en cours)</span></td><td>' + esc(RES[dr.res] || '') + '</td><td>' + esc(dr.vp || '') + '</td></tr>' : '';
+  if (!cs.games.length && !cur) return '';
+  var pv = cs.games.reduce(function (t, g) { return t + (+g.vp || 0); }, 0), w = cs.games.filter(function (g) { return g.res === 'V'; }).length, n = cs.games.filter(function (g) { return g.res === 'N'; }).length, d = cs.games.filter(function (g) { return g.res === 'D'; }).length;
+  return '<section class="cp-panel"><h2>Parties jouées</h2>' + (cs.games.length ? '<p class="cp-hint">' + cs.games.length + ' partie' + (cs.games.length > 1 ? 's' : '') + ' : ' + w + ' victoire' + (w > 1 ? 's' : '') + ', ' + n + ' nul' + (n > 1 ? 's' : '') + ', ' + d + ' défaite' + (d > 1 ? 's' : '') + ' · ' + pv + ' PV de campagne au total</p>' : '') +
+    '<table class="cp-tbl"><thead><tr><th>n°</th><th>Scénario</th><th>Résultat</th><th>PV</th></tr></thead><tbody>' +
+    cs.games.map(function (g) { return '<tr><td>' + g.n + '</td><td>' + esc(g.scen) + '</td><td>' + esc(RES[g.res] || g.res) + '</td><td>' + g.vp + '</td></tr>'; }).join('') + cur + '</tbody></table></section>';
+}
 function journal() {
-  var gl = cs.games.length ? '<section class="cp-panel"><h2>Parties jouées</h2><table class="cp-tbl"><thead><tr><th>n°</th><th>Scénario</th><th>Résultat</th><th>PV</th></tr></thead><tbody>' +
-    cs.games.map(function (g) { return '<tr><td>' + g.n + '</td><td>' + esc(g.scen) + '</td><td>' + esc(g.res) + '</td><td>' + g.vp + '</td></tr>'; }).join('') + '</tbody></table></section>' : '';
+  var gl = gamesPanel();
   return gl + '<section class="cp-panel"><h2>Journal</h2>' + (cs.log.length ? '<ul class="cp-log">' + cs.log.map(function (l) { return '<li><span class="cp-g">P' + l.g + '</span>' + esc(l.t) + '</li>'; }).join('') + '</ul>' : '<p class="cp-none">Rien pour l’instant.</p>') + '</section>' +
     '<section class="cp-panel"><h2>Sauvegarde</h2><div class="cp-row"><button type="button" class="btn pri" data-a="save-file" data-fk="save-file">Enregistrer la campagne</button><button type="button" class="btn" data-a="load-file" data-fk="load-file">Charger un fichier</button>' +
     '<button type="button" class="btn danger" data-a="end-camp">' + (ui.confirm === 'endcamp' ? 'Confirmer : effacer la campagne' : 'Effacer la campagne') + '</button></div></section>';
@@ -540,21 +552,21 @@ function onClick(e) {
     case 'loot': {
       var rl = Math.round(+document.getElementById('ex-roll').value);
       if (!(rl > 0)) { say('Entre le jet d’exploration.'); break; }
-      mutate(function () { cs.duc += rl * 10; log('Butin : jet ' + rl + ' → +' + (rl * 10) + ' ducats'); });
+      ui.drf.roll = ''; mutate(function () { cs.duc += rl * 10; log('Butin : jet ' + rl + ' → +' + (rl * 10) + ' ducats'); });
       break;
     }
     case 'deeds': {
       var gd = Math.round(+document.getElementById('ex-deeds').value);
       if (!(gd > 0)) { say('Entre le nombre de points de gloire.'); break; }
-      mutate(function () { cs.glo += gd; log('Exploits : +' + gd + ' gloire'); });
+      ui.drf.deeds = ''; mutate(function () { cs.glo += gd; log('Exploits : +' + gd + ' gloire'); });
       break;
     }
     case 'endphase': mutate(function () {
-      var sc = document.getElementById('gm-scen').value.trim().slice(0, 60), rs = document.getElementById('gm-res').value, vp = Math.max(0, Math.round(+document.getElementById('gm-vp').value) || 0);
+      var sc = String(cs.draft.scen || '').trim().slice(0, 60), rs = cs.draft.res || '', vp = Math.max(0, Math.round(+cs.draft.vp) || 0);
       if (sc || rs || vp) cs.games.push({ n: cs.game, scen: sc, res: rs, vp: vp });
       cs.models.forEach(function (x) { x.ooc = false; x.scarDone = false; });
       if (cs.reinf != null) log('Renforts : ' + cs.reinf + ' ducats non dépensés perdus');
-      cs.reinf = null; ui.rolls = {}; ui.step = {};
+      cs.reinf = null; ui.rolls = {}; ui.step = {}; ui.drf = {}; cs.draft = { scen: '', res: '', vp: '' };
       log('Fin de la phase de campagne, passage à la partie ' + (cs.game + 1));
       cs.game = Math.min(99, cs.game + 1); ui.tab = 'eff'; ui.buy = null;
     }); window.scrollTo(0, 0); break;
@@ -569,6 +581,8 @@ function onChange(e) {
     case 'game': mutate(function () { cs.game = num(el.value, 1, GAMES.length, cs.game); }); break;
     case 'fld': if (m) mutate(function () { m.fld = el.checked; }); break;
     case 'promo': if (m) mutate(function () { m.promo = el.checked; }); break;
+    case 'gm': mutate(function () { var k = el.getAttribute('data-k'); cs.draft[k] = el.value; }); break;
+    case 'drf': ui.drf[el.getAttribute('data-k')] = el.value; break;
     case 'optfree': ui.optFree = el.checked; render(); break;
     case 'mopt': if (m && opt.setOpt) {
       var ok_ = el.getAttribute('data-k'), val_ = el.type === 'checkbox' ? el.checked : el.value;
@@ -669,7 +683,7 @@ function open(core, list, artMap, closeCb, options) {
   cs = loadSaved() ? sanitizeCs(loadSaved()) : null;
   if (cs && !C.VARIANTS[cs.variant]) cs = null;
   if (!host.__bound) { host.addEventListener('click', onClick); host.addEventListener('change', onChange); host.addEventListener('toggle', function (e) { var d = e.target; if (d && d.getAttribute && d.getAttribute('data-rmid')) ui.rmo[d.getAttribute('data-rmid')] = d.open; }, true); host.__bound = true; }
-  ui = { tab: 'eff', buy: null, all: false, free: false, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
+  ui = { tab: 'eff', buy: null, all: false, free: false, optFree: false, drf: {}, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
   appEl.hidden = true; host.hidden = false;
   render(); window.scrollTo(0, 0);
 }
