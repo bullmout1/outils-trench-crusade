@@ -38,9 +38,11 @@ a.go.alt{background:transparent;color:var(--blood);border:2px solid var(--blood)
 a.go.alt:hover{background:var(--blood);color:var(--on-blood);filter:none}
 a:focus-visible{outline:3px solid var(--blood);outline-offset:2px}
 .demo{margin:16px 0 0}
+.demo.ex{margin:0}
+.tool+.tool{margin-top:0}
 .demo img{width:100%;border:1px solid var(--line);border-radius:3px;background:var(--bg)}
 .demo figcaption{margin-top:6px;font-size:13.5px;color:var(--muted)}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0 8px}
 a.shot{display:block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
 a.shot:hover{border-color:var(--blood)}
 a.shot img{width:100%;aspect-ratio:8/5;object-fit:cover;object-position:top}
@@ -68,18 +70,21 @@ a.shot span{display:block;padding:6px 10px;font-size:13.5px;font-weight:700;bord
     <li><b>Sauvegarde</b>Tout reste dans ton navigateur ; export et import par fichier.</li>
   </ul>
 
+  <h2>Exemple d’utilisation</h2>
+  <p class="sub" style="margin:0 0 14px">Les trois outils fonctionnent de la même façon ; seules les listes d’armes, de figurines et de règles changent. Exemple avec les Raiders hérétiques navals.</p>
+  <figure class="demo ex"><img src="img/demo-raiders.gif" width="720" height="458" loading="lazy" alt="Démonstration animée : ajout d’une figurine et d’un équipement, puis suivi de campagne avec XP, arsenal et après-partie"><figcaption>Démo : de la liste au suivi de campagne</figcaption></figure>
+  <div class="shots">
+    <a class="shot" href="img/raiders-liste.jpg" target="_blank" rel="noopener"><img src="img/raiders-liste.jpg" width="1280" height="800" loading="lazy" alt="Liste de bande"><span>Liste de bande</span></a>
+    <a class="shot" href="img/raiders-campagne.jpg" target="_blank" rel="noopener"><img src="img/raiders-campagne.jpg" width="1280" height="800" loading="lazy" alt="Campagne : effectif et XP"><span>Campagne : effectif et XP</span></a>
+    <a class="shot" href="img/raiders-arsenal.jpg" target="_blank" rel="noopener"><img src="img/raiders-arsenal.jpg" width="1280" height="800" loading="lazy" alt="Campagne : arsenal"><span>Campagne : arsenal</span></a>
+    <a class="shot" href="img/raiders-apres-partie.jpg" target="_blank" rel="noopener"><img src="img/raiders-apres-partie.jpg" width="1280" height="800" loading="lazy" alt="Campagne : après-partie"><span>Campagne : après-partie</span></a>
+  </div>
+
   <h2>Constructeurs de bande</h2>
   <article class="tool" id="raiders">
     <div class="th">
       <div><h3 class="name">Raiders hérétiques navals</h3><p class="desc">Légions hérétiques, variantes de bande (Bande standard, Chœur noyé, Banc du Léviathan), armurerie complète, cartes PDF et suivi de campagne.</p></div>
       <div class="acts"><a class="go" href="raiders.html">Ouvrir l’outil</a><a class="go alt" href="raiders.html" download="raiders-heretiques.html" title="Télécharger le fichier pour l’ouvrir hors ligne">Télécharger</a></div>
-    </div>
-    <figure class="demo"><img src="img/demo-raiders.gif" width="720" height="458" loading="lazy" alt="Démonstration animée : ajout d’une figurine et d’un équipement, puis suivi de campagne avec XP, arsenal et après-partie"><figcaption>Démo : de la liste au suivi de campagne</figcaption></figure>
-    <div class="shots">
-      <a class="shot" href="img/raiders-liste.jpg" target="_blank" rel="noopener"><img src="img/raiders-liste.jpg" width="1280" height="800" loading="lazy" alt="Raiders hérétiques navals : Liste de bande"><span>Liste de bande</span></a>
-      <a class="shot" href="img/raiders-campagne.jpg" target="_blank" rel="noopener"><img src="img/raiders-campagne.jpg" width="1280" height="800" loading="lazy" alt="Raiders hérétiques navals : Campagne : effectif et XP"><span>Campagne : effectif et XP</span></a>
-      <a class="shot" href="img/raiders-arsenal.jpg" target="_blank" rel="noopener"><img src="img/raiders-arsenal.jpg" width="1280" height="800" loading="lazy" alt="Raiders hérétiques navals : Campagne : arsenal"><span>Campagne : arsenal</span></a>
-      <a class="shot" href="img/raiders-apres-partie.jpg" target="_blank" rel="noopener"><img src="img/raiders-apres-partie.jpg" width="1280" height="800" loading="lazy" alt="Raiders hérétiques navals : Campagne : après-partie"><span>Campagne : après-partie</span></a>
     </div>
   </article>
   <article class="tool" id="pelerins">
@@ -87,25 +92,11 @@ a.shot span{display:block;padding:6px 10px;font-size:13.5px;font-weight:700;bord
       <div><h3 class="name">Procession de l’Affliction sacrée</h3><p class="desc">Pèlerins des tranchées : liste, armurerie, cartes PDF et suivi de campagne avec XP, cicatrices et après-partie guidée.</p></div>
       <div class="acts"><a class="go" href="pelerins.html">Ouvrir l’outil</a><a class="go alt" href="pelerins.html" download="pelerins.html" title="Télécharger le fichier pour l’ouvrir hors ligne">Télécharger</a></div>
     </div>
-    <figure class="demo"><img src="img/demo-pelerins.gif" width="720" height="458" loading="lazy" alt="Démonstration animée : ajout d’une figurine et d’un équipement, puis suivi de campagne avec XP, arsenal et après-partie"><figcaption>Démo : de la liste au suivi de campagne</figcaption></figure>
-    <div class="shots">
-      <a class="shot" href="img/pelerins-liste.jpg" target="_blank" rel="noopener"><img src="img/pelerins-liste.jpg" width="1280" height="800" loading="lazy" alt="Procession de l’Affliction sacrée : Liste de bande"><span>Liste de bande</span></a>
-      <a class="shot" href="img/pelerins-campagne.jpg" target="_blank" rel="noopener"><img src="img/pelerins-campagne.jpg" width="1280" height="800" loading="lazy" alt="Procession de l’Affliction sacrée : Campagne : effectif et XP"><span>Campagne : effectif et XP</span></a>
-      <a class="shot" href="img/pelerins-arsenal.jpg" target="_blank" rel="noopener"><img src="img/pelerins-arsenal.jpg" width="1280" height="800" loading="lazy" alt="Procession de l’Affliction sacrée : Campagne : arsenal"><span>Campagne : arsenal</span></a>
-      <a class="shot" href="img/pelerins-apres-partie.jpg" target="_blank" rel="noopener"><img src="img/pelerins-apres-partie.jpg" width="1280" height="800" loading="lazy" alt="Procession de l’Affliction sacrée : Campagne : après-partie"><span>Campagne : après-partie</span></a>
-    </div>
   </article>
   <article class="tool" id="stoss">
     <div class="th">
       <div><h3 class="name">Stosstruppen prussiens</h3><p class="desc">Nouvelle-Antioche : équipes de tir, mercenaires payés en gloire, cartes PDF et suivi de campagne.</p></div>
       <div class="acts"><a class="go" href="stosstruppen.html">Ouvrir l’outil</a><a class="go alt" href="stosstruppen.html" download="stosstruppen.html" title="Télécharger le fichier pour l’ouvrir hors ligne">Télécharger</a></div>
-    </div>
-    <figure class="demo"><img src="img/demo-stoss.gif" width="720" height="458" loading="lazy" alt="Démonstration animée : ajout d’une figurine et d’un équipement, puis suivi de campagne avec XP, arsenal et après-partie"><figcaption>Démo : de la liste au suivi de campagne</figcaption></figure>
-    <div class="shots">
-      <a class="shot" href="img/stoss-liste.jpg" target="_blank" rel="noopener"><img src="img/stoss-liste.jpg" width="1280" height="800" loading="lazy" alt="Stosstruppen prussiens : Liste de bande"><span>Liste de bande</span></a>
-      <a class="shot" href="img/stoss-campagne.jpg" target="_blank" rel="noopener"><img src="img/stoss-campagne.jpg" width="1280" height="800" loading="lazy" alt="Stosstruppen prussiens : Campagne : effectif et XP"><span>Campagne : effectif et XP</span></a>
-      <a class="shot" href="img/stoss-arsenal.jpg" target="_blank" rel="noopener"><img src="img/stoss-arsenal.jpg" width="1280" height="800" loading="lazy" alt="Stosstruppen prussiens : Campagne : arsenal"><span>Campagne : arsenal</span></a>
-      <a class="shot" href="img/stoss-apres-partie.jpg" target="_blank" rel="noopener"><img src="img/stoss-apres-partie.jpg" width="1280" height="800" loading="lazy" alt="Stosstruppen prussiens : Campagne : après-partie"><span>Campagne : après-partie</span></a>
     </div>
   </article>
 
