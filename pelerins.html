@@ -1132,7 +1132,7 @@ var CATHERINE = { fr: 'Roue de sainte Catherine', en: 'Catherine Wheel', detail:
 var FACTION_RULES = [
   { n: 'Meules punitives (Punishing Millstones)', t: 'Ajoutez +1 DÉ BLESSURE aux attaques de corps à corps des figurines de la Procession si la cible est À terre. Ce bonus s’ajoute au +1 DÉ BLESSURE qui s’applique déjà normalement quand une cible est À terre, soit +2 DÉS BLESSURE au total.' },
   { n: 'Courroux de Dieu (Wrath of God)', t: 'Jusqu’à 1 Châtieur lazariste, Lépreux-pèlerin ou Pénitent martyr peut avoir la règle spéciale Courroux de Dieu pour 15 ducats. On ne place jamais de MARQUEURS SANG à côté d’une figurine avec cette règle, et elle a le mot-clé IMMUNITÉ PEUR. Elle ne peut pas être Brisée sur la roue par un Sanctuaire de l’anachorète. Elle ne peut avoir ni arme de tir ni armure (un bouclier est permis). Son socle passe à 32 mm.' },
-  { n: 'Mercenaires', t: 'La Procession peut utiliser tous les mercenaires Fidèles accessibles aux bandes PÈLERINS. Ajoutez-les en « ligne libre » (nom et coût).' }
+  { n: 'Mercenaires', t: 'Mercenaires du Compendium v1.1 accessibles aux bandes PÈLERINS (Sœur de saint Côme, Brûleur de sorcières, Moine munitionnaire, Communiant chasseur de chars, Observateur, Gardien des Écritures) : payés en gloire ✳, 0–1 chacun, équipement fixe (seul le Gardien achète ses armes de corps à corps, en ducats). Ils ne profitent pas des règles de bande visant les « figurines d’une bande PÈLERINS ». Les autres mercenaires s’ajoutent en « ligne libre ».' }
 ];
 var VARIANTS = {
   standard: {
@@ -1162,6 +1162,385 @@ var VARIANTS = {
     ]
   }
 };
+
+/* ───────────── Mercenaires (Compendium v1.1) ───────────── */
+var MERC_DEF = {
+ "sister": {
+  "fr": "Sœur de saint Côme",
+  "en": "Sister of Saint Cosmas",
+  "cost": 2,
+  "mv": "6\"",
+  "r": "+0",
+  "m": "+0",
+  "arm": -1,
+  "base": "25 mm",
+  "elite": false,
+  "kw": [
+   "MERCENAIRE",
+   "IMMUNITÉ PEUR",
+   "IMMUNITÉ GAZ"
+  ],
+  "desc": "Corps médical très entraîné, spécialisé dans les premiers secours et la chirurgie sur le champ de bataille. Elle soigne tous les blessés de la foi, sans merci pour les hérétiques. Fidèle. Recrutée par les bandes PÈLERINS.",
+  "incl": [
+   {
+    "fr": "Armure standard",
+    "en": "Standard Armour",
+    "detail": "Armure · –1 MODIFICATEUR BLESSURE",
+    "kw": [
+     "–1 MODIFICATEUR BLESSURE"
+    ]
+   },
+   {
+    "fr": "Masque à gaz",
+    "en": "Gas Mask",
+    "detail": "Matériel · IMMUNITÉ GAZ",
+    "kw": [
+     "IMMUNITÉ GAZ"
+    ]
+   },
+   {
+    "fr": "Trousse de soins",
+    "en": "Medi-kit",
+    "detail": "Matériel",
+    "kw": []
+   },
+   {
+    "fr": "Miséricorde",
+    "en": "Misericordia",
+    "detail": "1 main · CàC",
+    "kw": []
+   }
+  ],
+  "ab": [
+   {
+    "n": "Médecin expert (Expert Medic)",
+    "t": "Ajoutez +2 DÉS au jet de résolution risqué quand une Sœur de saint Côme effectue une ACTION de Soins avec sa trousse de soins."
+   },
+   {
+    "n": "Achever les blessés (Finish the Fallen)",
+    "t": "Grâce à leur connaissance de l’anatomie et de la physiologie, les Sœurs sont expertes pour infliger des blessures invalidantes. Ajoutez +1 DÉ BLESSURE aux jets de blessure des attaques de corps à corps d’une Sœur de saint Côme si la cible est À terre et n’a ni le mot-clé GRAAL NOIR ni le mot-clé DÉMONIAQUE."
+   },
+   {
+    "n": "ACTION de Soins (Trousse de soins)",
+    "t": "Une figurine avec une trousse de soins peut déclarer l’ACTION de Soins. Effectuez un jet de résolution risqué pour la figurine. En cas d’échec, son activation prend fin. En cas de réussite ou de réussite critique, choisissez : retirez 1 MARQUEUR SANG de la figurine ou d’une figurine amie à 1\" ou moins d’elle, ou relevez une figurine amie À terre à 1\" ou moins."
+   },
+   {
+    "n": "Mise à mort (Miséricorde)",
+    "t": "La Miséricorde gagne le mot-clé IGNORE ARMURE contre une cible À terre."
+   }
+  ]
+ },
+ "witch": {
+  "fr": "Brûleur de sorcières",
+  "en": "Witchburner",
+  "cost": 6,
+  "mv": "6\"",
+  "r": "+0",
+  "m": "+2",
+  "arm": -2,
+  "base": "32 mm",
+  "elite": true,
+  "kw": [
+   "MERCENAIRE",
+   "ÉLITE",
+   "PEUR",
+   "IMMUNITÉ TERRAIN DIFFICILE",
+   "IMMUNITÉ FEU",
+   "ROBUSTE",
+   "IMMUNITÉ SHRAPNEL"
+  ],
+  "desc": "Officier de terrain de l’Inquisition, chargé de traquer et de punir sorcières, sorciers et hérétiques qui ne peuvent être traduits en justice par des moyens conventionnels. Fidèle.",
+  "incl": [
+   {
+    "fr": "Armure renforcée",
+    "en": "Reinforced Armour",
+    "detail": "Armure · –2 MODIFICATEURS BLESSURE",
+    "kw": [
+     "–2 MODIFICATEURS BLESSURE"
+    ]
+   },
+   {
+    "fr": "Casque de combat",
+    "en": "Combat Helmet",
+    "detail": "Matériel · IMMUNITÉ SHRAPNEL",
+    "kw": [
+     "IMMUNITÉ SHRAPNEL"
+    ]
+   },
+   {
+    "fr": "Maillet de justice",
+    "en": "Gavel of Justice",
+    "detail": "1 main · CàC · CRITIQUE, FEU",
+    "kw": [
+     "CRITIQUE",
+     "FEU"
+    ]
+   }
+  ],
+  "ab": [
+   {
+    "n": "Conduite digne (Dignified Conduct)",
+    "t": "Un Brûleur de sorcières ne peut pas effectuer d’ACTION de Course. De plus, ne divisez pas par deux sa caractéristique de Mouvement quand il se relève au début d’une activation, et il ne peut jamais subir de déplacement forcé."
+   },
+   {
+    "n": "ACTION Jugement divin (Divine Judgement)",
+    "t": "Un Brûleur de sorcières peut effectuer l’ACTION Jugement divin. S’il le fait, il peut effectuer une attaque de tir d’une portée de 18\" avec les mots-clés FEU, IGNORE COUVERT et IGNORE PORTÉE LONGUE, sans ligne de vue requise. De plus, quand une figurine subit un résultat Hors de combat sur la table de blessure d’une attaque faite avec Jugement divin, il est traité comme un résultat À terre."
+   },
+   {
+    "n": "Élitiste (Elitist)",
+    "t": "Les figurines ennemies sans le mot-clé ÉLITE ne peuvent pas faire de frappes gratuites quand un Brûleur de sorcières à 1\" ou moins d’elles bat en retraite. De plus, un Brûleur de sorcières peut effectuer une ACTION de Déplacement ou de Charge si aucune figurine ennemie à 1\" ou moins de lui n’a le mot-clé ÉLITE."
+   },
+   {
+    "n": "Reconnu coupable (Found Guilty)",
+    "t": "Après le jet de blessure d’un Maillet de justice ou d’un Jugement divin, placez 1 MARQUEUR SANG supplémentaire à côté de la figurine ciblée (même si le jet de blessure est sans effet) si elle fait partie d’une bande Déchue."
+   }
+  ]
+ },
+ "monk": {
+  "fr": "Moine munitionnaire mendéliste",
+  "en": "Mendelist Ammo Monk",
+  "cost": 2,
+  "mv": "6\"",
+  "r": "–1",
+  "m": "–1",
+  "arm": 0,
+  "base": "25 mm",
+  "elite": false,
+  "kw": [
+   "MERCENAIRE",
+   "IMMUNITÉ GAZ"
+  ],
+  "desc": "Membre de la Confrérie des Munitions bénies, qui fournit aux Fidèles des munitions imprégnées de sang chimiquement altéré de Méta-Christ. Il n’a aucune arme et ne peut pas attaquer. Fidèle.",
+  "incl": [
+   {
+    "fr": "Masque à gaz",
+    "en": "Gas Mask",
+    "detail": "Matériel · IMMUNITÉ GAZ",
+    "kw": [
+     "IMMUNITÉ GAZ"
+    ]
+   }
+  ],
+  "ab": [
+   {
+    "n": "ACTION Sacrement de munitions (Ammunition Sacrament)",
+    "t": "Un Moine munitionnaire peut effectuer l’ACTION Sacrement de munitions. S’il le fait, faites un jet de résolution risqué pour lui. En cas de réussite ou de réussite critique, choisissez 1 figurine amie à 1\" ou moins du Moine et dans sa ligne de vue, puis l’un des Sacrements suivants. Le Sacrement s’applique à la figurine jusqu’à la fin de sa prochaine activation. Une figurine ne peut avoir qu’un seul Sacrement à la fois."
+   },
+   {
+    "n": "Sacrement de la Balle de la Voie guidée",
+    "t": "Ajoutez les mots-clés IGNORE COUVERT et IGNORE PORTÉE LONGUE aux attaques de tir faites avec les armes de tir utilisées par la figurine."
+   },
+   {
+    "n": "Sacrement de la Cartouche de colère",
+    "t": "Ajoutez les mots-clés EXPLOSION 2\" et SHRAPNEL aux armes de tir utilisées par la figurine qui n’ont pas les mots-clés AUTOMATIQUE, EXPLOSION, LOURD ou LANCE-FLAMMES."
+   },
+   {
+    "n": "Sacrement de l’Écho de la Parole",
+    "t": "Ajoutez +1 DÉ BLESSURE aux jets des attaques de tir faites par la figurine."
+   },
+   {
+    "n": "Fidèles suiveurs (Faithful Followers)",
+    "t": "Quand vous activez une figurine à 1\" ou moins d’un Moine munitionnaire, vous pouvez aussi activer le Moine s’il n’a pas encore été activé durant le Tour. Les deux figurines peuvent alors effectuer leurs ACTIONS dans l’ordre souhaité, en alternant librement. Si l’activation de l’une prend fin (jet de résolution risqué raté, par exemple), l’autre peut poursuivre normalement son activation."
+   }
+  ]
+ },
+ "comm_at": {
+  "fr": "Communiant chasseur de chars",
+  "en": "Communicant Anti-Tank Hunter",
+  "cost": 5,
+  "mv": "6\"",
+  "r": "+1",
+  "m": "+1",
+  "arm": -1,
+  "base": "40 mm",
+  "elite": false,
+  "kw": [
+   "MERCENAIRE",
+   "RÉGÉNÉRATION 1",
+   "FORT",
+   "ROBUSTE",
+   "IMMUNITÉ SHRAPNEL"
+  ],
+  "desc": "Moine mendéliste dont le sang et la chair ont été liés à ceux d’un Méta-Christ : sa force surnaturelle lui permet de manier un fusil antimatériel comme une arme ordinaire. Fidèle.",
+  "incl": [
+   {
+    "fr": "Fusil antimatériel",
+    "en": "Anti-Materiel Rifle",
+    "detail": "2 mains · Tir 36\" · +1 DÉ BLESSURE, CRITIQUE, IGNORE ARMURE, LOURD",
+    "kw": [
+     "+1 DÉ BLESSURE",
+     "CRITIQUE",
+     "IGNORE ARMURE",
+     "LOURD"
+    ]
+   },
+   {
+    "fr": "Casque de combat",
+    "en": "Combat Helmet",
+    "detail": "Matériel · IMMUNITÉ SHRAPNEL",
+    "kw": [
+     "IMMUNITÉ SHRAPNEL"
+    ]
+   }
+  ],
+  "ab": [
+   {
+    "n": "Poings de fer (Iron Fists)",
+    "t": "La chair d’un Communiant chasseur de chars est aussi dure que le fer, ce qui fait de ses poings des armes mortelles. Il peut effectuer une attaque de corps à corps avec le mot-clé BALAYAGE 2 même sans arme de corps à corps. De plus, le modificateur d’arme de la main secondaire s’applique à la seconde attaque."
+   }
+  ]
+ },
+ "observer": {
+  "fr": "Observateur",
+  "en": "Observer",
+  "cost": 5,
+  "mv": "8\"",
+  "r": "+1",
+  "m": "+2",
+  "arm": -1,
+  "base": "32 mm",
+  "elite": false,
+  "kw": [
+   "MERCENAIRE",
+   "IMMUNITÉ GAZ",
+   "IMMUNITÉ SHRAPNEL"
+  ],
+  "desc": "Moine d’un ordre vivant dans une solitude absolue, qui ne quitte le Temple de la Parole que lorsqu’on l’appelle sur le champ de bataille pour faire pencher la balance en faveur des Fidèles. Fidèle.",
+  "incl": [
+   {
+    "fr": "Armure standard",
+    "en": "Standard Armour",
+    "detail": "Armure · –1 MODIFICATEUR BLESSURE",
+    "kw": [
+     "–1 MODIFICATEUR BLESSURE"
+    ]
+   },
+   {
+    "fr": "Casque de combat",
+    "en": "Combat Helmet",
+    "detail": "Matériel · IMMUNITÉ SHRAPNEL",
+    "kw": [
+     "IMMUNITÉ SHRAPNEL"
+    ]
+   },
+   {
+    "fr": "Masque à gaz",
+    "en": "Gas Mask",
+    "detail": "Matériel · IMMUNITÉ GAZ",
+    "kw": [
+     "IMMUNITÉ GAZ"
+    ]
+   },
+   {
+    "fr": "Trousse de soins",
+    "en": "Medi-kit",
+    "detail": "Matériel",
+    "kw": []
+   },
+   {
+    "fr": "Lance du Synode",
+    "en": "Spear of the Synod",
+    "detail": "1 main · CàC · BLOCAGE, BALAYAGE 2, ENCOMBRANT, INNÉ",
+    "kw": [
+     "BLOCAGE",
+     "BALAYAGE 2",
+     "ENCOMBRANT",
+     "INNÉ"
+    ]
+   }
+  ],
+  "ab": [
+   {
+    "n": "Œil de Dieu (Eye of God)",
+    "t": "Vous pouvez relancer les jets de résolution et jets de résolution risqués ratés d’un Observateur. Si vous le faites et qu’un des dés relancés montre un 1, le jet est traité comme un échec, l’Observateur est mis À terre et son activation prend fin immédiatement."
+   },
+   {
+    "n": "Fugue temporelle (Temporal Fugue)",
+    "t": "Ajoutez –1 DÉ aux jets des attaques de tir et de corps à corps qui ciblent un Observateur."
+   },
+   {
+    "n": "ACTION Voix de Dieu (Voice of God)",
+    "t": "Un Observateur peut effectuer l’ACTION Voix de Dieu. S’il le fait, faites un jet de résolution risqué pour lui. En cas de réussite ou de réussite critique, choisissez 1 figurine (amie ou ennemie), n’importe où sur le champ de bataille, qui n’a pas été activée durant ce Tour. L’activation de l’Observateur prend alors fin et celle de l’autre figurine commence immédiatement."
+   },
+   {
+    "n": "ACTION de Soins (Trousse de soins)",
+    "t": "Une figurine avec une trousse de soins peut déclarer l’ACTION de Soins. Effectuez un jet de résolution risqué pour la figurine. En cas d’échec, son activation prend fin. En cas de réussite ou de réussite critique, choisissez : retirez 1 MARQUEUR SANG de la figurine ou d’une figurine amie à 1\" ou moins d’elle, ou relevez une figurine amie À terre à 1\" ou moins."
+   }
+  ]
+ },
+ "guardian": {
+  "fr": "Gardien des Écritures",
+  "en": "Scripture Guardian",
+  "cost": 7,
+  "buys": "melee",
+  "mv": "6\"",
+  "r": "+2",
+  "m": "+1",
+  "arm": -2,
+  "base": "40 mm",
+  "elite": false,
+  "kw": [
+   "MERCENAIRE",
+   "GOLEM",
+   "IMMUNITÉ SHRAPNEL"
+  ],
+  "desc": "Créature enterrée en paix dont un texte sacré (ou profané) placé dans les mains a fait un puissant allié, lié à la volonté de ceux qui partagent son alignement. Peut être recruté par toute bande, avec l’alignement de celle-ci.",
+  "incl": [
+   {
+    "fr": "Armure renforcée",
+    "en": "Reinforced Armour",
+    "detail": "Armure · –2 MODIFICATEURS BLESSURE",
+    "kw": [
+     "–2 MODIFICATEURS BLESSURE"
+    ]
+   },
+   {
+    "fr": "Casque de combat",
+    "en": "Combat Helmet",
+    "detail": "Matériel · IMMUNITÉ SHRAPNEL",
+    "kw": [
+     "IMMUNITÉ SHRAPNEL"
+    ]
+   },
+   {
+    "fr": "Écriture vengeresse",
+    "en": "Vengeful Scripture",
+    "detail": "Spécial · Tir 18\" · ASSAUT, IGNORE COUVERT, INNÉ",
+    "kw": [
+     "ASSAUT",
+     "IGNORE COUVERT",
+     "INNÉ"
+    ]
+   }
+  ],
+  "ab": [
+   {
+    "n": "Armes de corps à corps",
+    "t": "Le Gardien doit avoir soit deux armes de corps à corps à 1 main, soit une arme de corps à corps à 2 mains, achetées dans l’armurerie de la bande à leur coût normal (en ducats) et en respectant leurs restrictions (ÉLITE seulement, limite 1, etc.). Elles ont le mot-clé INNÉ."
+   },
+   {
+    "n": "Lent (Slow)",
+    "t": "Traitez un Gardien des Écritures comme ayant une caractéristique de Mouvement de 3\"/Infanterie quand il effectue une ACTION de Course."
+   },
+   {
+    "n": "Désintégration (Unmaking)",
+    "t": "Ajoutez +1 MODIFICATEUR BLESSURE pour chaque MARQUEUR SANG de l’ennemi (en plus des bénéfices obtenus si vous les dépensez pour modifier le jet de blessure). Si le jet de réussite d’une attaque de tir faite avec l’Écriture vengeresse est une réussite critique, faites un jet de blessure contre la figurine ennemie avec IGNORE ARMURE, +1 DÉ BLESSURE et +1 MODIFICATEUR BLESSURE par MARQUEUR SANG qu’elle a, en plus du +1 MODIFICATEUR BLESSURE par MARQUEUR SANG déjà décrit."
+   },
+   {
+    "n": "Parole (Spoken)",
+    "t": "Une figurine peut effectuer une attaque de tir avec l’Écriture vengeresse même à 1\" ou moins d’une figurine ennemie. Si elle le fait, elle doit cibler une figurine ennemie à 1\" ou moins, et on ne lance pas pour déterminer la cible au hasard."
+   }
+  ]
+ }
+};
+var MERC_TYPES = ['sister', 'witch', 'monk', 'comm_at', 'observer', 'guardian'];
+MERC_TYPES.forEach(function (id) {
+  var d = MERC_DEF[id];
+  TYPES[id] = { fr: d.fr, en: d.en + ' (mercenaire)', cost: d.cost, cur: 'g', merc: true, buys: d.buys || null, mv: d.mv, r: d.r, m: d.m, arm: d.arm, base: d.base, elite: d.elite, kw: d.kw, desc: d.desc };
+});
+TYPE_ORDER = TYPE_ORDER.concat(MERC_TYPES);
+Object.keys(VARIANTS).forEach(function (v) { MERC_TYPES.forEach(function (id) { VARIANTS[v].lim[id] = [0, 1]; }); });
+function baseCur(m) { return TYPES[m.type].cur || 'd'; }
 
 /* ───────────── Modèles ───────────── */
 var _uid = 1;
@@ -1200,6 +1579,7 @@ function check(st, m, it, skip) {
   m.eq.forEach(function (id, i) { if (i !== skip) have.push(ITEMS[id]); });
   var t = m.type, elite = isElite(st, m), flock = st.variant === 'flock', cst = costOf(st, it);
   function no(r) { return { ok: false, reason: r }; }
+  if (TYPES[t].merc && !(TYPES[t].buys === 'melee' && it.cat === 'melee')) return no('Mercenaire : équipement fixe (Battlekit), aucun autre objet');
 
   if (t === 'shrine') return no('Le Sanctuaire n’a pas d’autre équipement que ses armes intégrées');
   if (t === 'prisoner') {
@@ -1264,6 +1644,7 @@ function check(st, m, it, skip) {
 function baseCost(st, m) { return TYPES[m.type].cost; }
 function modelCost(st, m) {
   var d = baseCost(st, m), g = 0;
+  if (baseCur(m) === 'g') { g = d; d = 0; }
   if (zealOn(m)) d += 5;
   if (wrathOn(m)) d += 15;
   m.eq.forEach(function (id) {
@@ -1355,6 +1736,7 @@ function profile(st, m) {
     incl.push({ fr: 'Capirote de fer', en: 'Iron Capirote', detail: 'Casque · IMMUNITÉ SHRAPNEL, IMMUNITÉ PEUR', kw: ['IMMUNITÉ SHRAPNEL', 'IMMUNITÉ PEUR'] });
     incl.push({ fr: 'Masque à gaz', en: 'Gas Mask', detail: 'Matériel · IMMUNITÉ GAZ', kw: ['IMMUNITÉ GAZ'] });
   }
+  if (t.merc) { ab = ab.concat(MERC_DEF[m.type].ab); incl = incl.concat(MERC_DEF[m.type].incl); }
   return { mv: t.mv + ' / Infanterie', tir: dice(tir), cc: dice(cc), ccNote: ccNote, arm: inj, base: base, kw: kw, ab: ab, incl: incl };
 }
 
@@ -1385,6 +1767,10 @@ function modelIssues(st, m) {
   if (m.wrath && !wrathOn(m)) out.push('Courroux de Dieu : réservé aux Châtieurs, Lépreux-pèlerins et Pénitents martyrs');
   if (wrathOn(m) && m.eq.some(function (id) { return ITEMS[id].cat === 'ranged' || ITEMS[id].cat === 'armour'; })) out.push('Courroux de Dieu : ni arme de tir ni armure');
   if (m.zeal && !zealOn(m)) out.push('Force du zélote : réservée aux Châtieurs, Chevaliers, Lépreux-pèlerins et Pénitents martyrs');
+  if (m.type === 'guardian') {
+    var gh = 0; m.eq.forEach(function (id) { if (ITEMS[id].cat === 'melee') gh += effHands(m, ITEMS[id]); });
+    if (gh !== 2) out.push('Gardien des Écritures : deux armes de corps à corps à 1 main ou une arme à 2 mains (' + gh + ' main' + (gh > 1 ? 's' : '') + ' actuellement)');
+  }
   return out;
 }
 function validate(st) {
@@ -1429,11 +1815,12 @@ function listText(st) {
       var opts = [];
       if (zealOn(m)) opts.push('Force du zélote');
       if (wrathOn(m)) opts.push('Courroux de Dieu');
-      var cost = c.d + ' ducats' + (c.g ? ' + ' + c.g + ' gloire' : '');
+      var cost = (c.d || !c.g ? c.d + ' ducats' : '') + (c.g ? (c.d ? ' + ' : '') + c.g + ' gloire' : '');
       L.push('• ' + modelLabel(st, m) + ' — ' + cost);
       var bits = opts.concat(m.eq.map(function (id) { var it = ITEMS[id], cc = costOf(st, it); return it.fr + ' (' + cc.n + (cc.cur === 'g' ? '✳' : '') + ')'; }));
       if (ty === 'shrine') bits.unshift('Masse brise-os, Roue de sainte Catherine');
       if (ty === 'communicant') bits.unshift('Capirote de fer, Masque à gaz');
+      if (TYPES[ty].merc) bits.unshift(MERC_DEF[ty].incl.map(function (x) { return x.fr; }).join(', '));
       if (bits.length) L.push('    ' + bits.join(' · '));
     });
   });
@@ -1509,6 +1896,8 @@ var KWG = {
   '+/–DÉ BLESSURE': ['+/–DÉ BLESSURE', 'Effet', 'Des dés qui s’ajoutent aux jets de blessure. Si le mot-clé s’applique à une arme, les dés s’ajoutent uniquement aux jets de blessure des attaques portées avec elle.'],
   '+/–MODIFICATEUR BLESSURE': ['+/–MODIFICATEUR BLESSURE', 'Effet', 'Des modificateurs qui s’appliquent au résultat d’un jet de blessure. Si le mot-clé s’applique à une arme, le modificateur s’ajoute uniquement aux jets de blessure des attaques portées avec elle.'],
   'ACTION': ['ACTION', 'Trait', 'Une activité qu’une figurine peut accomplir lors de son activation. Les ACTIONS standards comprennent le Déplacement, la Course, le Tir et le Combat.'],
+  'MERCENAIRE': ['MERCENAIRE', 'Trait', 'Cette figurine est un mercenaire, recruté avec des points de gloire ✳. Elle ne profite pas des règles de bande qui visent les « figurines d’une bande [Faction] », mais compte comme amie pour les autres règles de sa bande.'],
+  'INNÉ': ['INNÉ', 'Trait', 'Cet équipement fait partie intégrante de la figurine : il ne peut être ni retiré, ni vendu, ni échangé.'],
   'ARTIFICIEL': ['ARTIFICIEL', 'Trait', 'Cette figurine n’est pas d’origine biologique, mais a été construite à partir d’éléments non organiques.'],
   'ASSAUT': ['ASSAUT', 'Effet', 'Les attaques de tir effectuées avec cette arme n’empêchent pas la figurine d’effectuer une ACTION de Charge ou de Combat lors d’une même activation.'],
   'AUTOMATIQUE': ['AUTOMATIQUE (X)', 'Effet', 'Quand vous déclarez une ACTION de Tir avec une arme dotée de ce mot-clé, vous pouvez effectuer X attaques de tir, l’une après l’autre. Elles peuvent cibler différentes figurines ennemies, pourvu qu’elles se trouvent toutes à 6" ou moins les unes des autres et respectent les critères d’éligibilité standards. Résolvez chaque attaque séparément, en répétant les étapes 2 à 6 de la séquence d’attaque de tir. Tout MARQUEUR SANG ou MARQUEUR BÉNÉDICTION dépensé n’affecte que le jet de blessure de l’attaque lors de laquelle on le dépense.'],
@@ -1627,6 +2016,7 @@ function cardList(st) {
 }
 
 var API = {
+  baseCur: baseCur, MERC_TYPES: MERC_TYPES, MERC_DEF: MERC_DEF,
   FACTION: FACTION, example: example, sample: sample, SAMPLES: SAMPLES, CAT: CAT, CAT_ORDER: CAT_ORDER, ITEMS: ITEMS, TYPES: TYPES, TYPE_ORDER: TYPE_ORDER, VARIANTS: VARIANTS, FACTION_RULES: FACTION_RULES,
   newModel: newModel, newState: newState, uid: uid,
   isElite: isElite, zealOn: zealOn, wrathOn: wrathOn, strongOn: strongOn, hasArmour: hasArmour, effHands: effHands, costOf: costOf, wbFlag: wbFlag,
@@ -2108,11 +2498,12 @@ function draw(ctx, d, f, paint, defs) {
     ctx.fillStyle = RED; ctx.font = F('400', ts, HEAD); ctx.fillText(d.name.toUpperCase(), x0, y + 7);
     ctx.fillStyle = GREY; ctx.font = F('500', 3.2);
     ctx.fillText(d.en + (d.elite ? ' · ÉLITE' : ''), x0, y + 12.2);
-    rrect(ctx, right - badgeW, y, badgeW, d.cost.g ? 15.5 : 12.5, 3.2); ctx.fillStyle = RED; ctx.fill();
+    var gOnly = !d.cost.d && d.cost.g;
+    rrect(ctx, right - badgeW, y, badgeW, d.cost.g && !gOnly ? 15.5 : 12.5, 3.2); ctx.fillStyle = RED; ctx.fill();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = F('400', 8.2, HEAD);
-    ctx.fillText(String(d.cost.d), right - badgeW / 2, y + 7.6);
-    ctx.font = F('700', 2.5); ctx.fillText('DUCATS', right - badgeW / 2, y + 11);
-    if (d.cost.g) { ctx.font = F('700', 2.8); ctx.fillText('+ ' + d.cost.g + ' GLOIRE', right - badgeW / 2, y + 14.3); }
+    ctx.fillText(String(gOnly ? d.cost.g : d.cost.d), right - badgeW / 2, y + 7.6);
+    ctx.font = F('700', 2.5); ctx.fillText(gOnly ? 'GLOIRE' : 'DUCATS', right - badgeW / 2, y + 11);
+    if (d.cost.g && !gOnly) { ctx.font = F('700', 2.8); ctx.fillText('+ ' + d.cost.g + ' GLOIRE', right - badgeW / 2, y + 14.3); }
     ctx.textAlign = 'left';
     if (art) {
       ctx.save(); rrect(ctx, M, y, aw, ah, 2.6); ctx.clip();
@@ -2124,7 +2515,7 @@ function draw(ctx, d, f, paint, defs) {
   }
   var yTop = y;
   y += 16.5;
-  if (d.cost.g) y += 2.6;
+  if (d.cost.g && d.cost.d) y += 2.6;
   if (paint) { ctx.strokeStyle = RED; ctx.lineWidth = 0.45; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(right, y); ctx.stroke(); }
   y += 5;
 
@@ -2480,9 +2871,9 @@ function sheetCanvas(d, imgs, info) {
   ctx.fillStyle = INK; ctx.font = F('700', 4.1); ctx.fillText(fit(ctx, d.tname + (d.elite ? ' · ÉLITE' : ''), lw - 30, F('700', 4.1)), M, y0 + 29);
   hline(ctx, M, M + lw - 26, y0 + 31, GREY, 0.4);
   lab(ctx, 'Coût', M + lw - 23, y0 + 22, 2.5);
-  money(ctx, M + lw, y0 + 29, d.cost.d, 'd', 4.4);
+  if (!d.cost.d && d.cost.g) money(ctx, M + lw, y0 + 29, d.cost.g, 'g', 4.4); else money(ctx, M + lw, y0 + 29, d.cost.d, 'd', 4.4);
   hline(ctx, M + lw - 23, M + lw, y0 + 31, GREY, 0.4);
-  if (d.cost.g) money(ctx, M + lw, y0 + 36.5, d.cost.g, 'g', 3.6);
+  if (d.cost.g && d.cost.d) money(ctx, M + lw, y0 + 36.5, d.cost.g, 'g', 3.6);
 
   var ty = y0 + ah + 5, wts = [1.5, 1, 1.3, 1, 1], tw = wts.reduce(function (p, q) { return p + q; }, 0), cx = M;
   d.stats.forEach(function (c, i) {
@@ -2764,8 +3155,8 @@ function hud(tot) {
 
 function recruit() {
   var V = VR[st.variant];
-  var rows = C.TYPE_ORDER.map(function (ty) {
-    var t = T[ty], lim = V.lim[ty], n = count(ty), cost = C.baseCost(st, { type: ty });
+  var recRow = function (ty) {
+    var t = T[ty], lim = V.lim[ty], n = count(ty), cost = C.baseCost(st, { type: ty }), gl = !!t.merc;
     if (lim[1] === 0) {
       return '<li class="off"><div><span class="nm">' + esc(t.fr) + '</span><span class="en">' + esc(t.en) + '</span></div><span></span><span></span><span class="na">Non autorisé dans « ' + esc(V.fr) + ' ».</span></li>';
     }
@@ -2773,15 +3164,16 @@ function recruit() {
     var full = n >= lim[1];
     return '<li><div><span class="nm">' + esc(t.fr) + '</span><span class="en">' + esc(t.en) + (rng ? ' · ' + rng + ' par bande' : '') + '</span></div>' +
       '<span class="cnt">' + n + (lim[1] < 99 ? ' / ' + lim[1] : '') + '</span>' +
-      '<button type="button" class="btn sm' + (n < lim[0] ? ' pri' : '') + '" data-act="add-model" data-t="' + ty + '" data-fk="add-' + ty + '"' + (full ? ' disabled' : '') + ' aria-label="Recruter ' + esc(t.fr) + '">' + (full ? 'Max' : '+ ' + cost) + '</button></li>';
-  }).join('');
+      '<button type="button" class="btn sm' + (n < lim[0] ? ' pri' : '') + '" data-act="add-model" data-t="' + ty + '" data-fk="add-' + ty + '"' + (full ? ' disabled' : '') + ' aria-label="Recruter ' + esc(t.fr) + '">' + (full ? 'Max' : '+ ' + cost + (gl ? IC_G : '')) + '</button></li>';
+  };
+  var rows = C.TYPE_ORDER.filter(function (ty) { return !T[ty].merc; }).map(recRow).join(''), mrows = C.TYPE_ORDER.filter(function (ty) { return T[ty].merc; }).map(recRow).join('');
   var free = st.free.map(function (f) {
     return '<li><input type="text" value="' + esc(f.name) + '" placeholder="Nom du mercenaire" aria-label="Nom du mercenaire" data-act="free-name" data-fid="' + f.id + '">' +
       '<input type="number" inputmode="numeric" min="0" value="' + f.cost + '" aria-label="Coût en ducats" data-act="free-cost" data-fid="' + f.id + '">' +
       '<button type="button" class="x" data-act="free-rm" data-fid="' + f.id + '" aria-label="Retirer le mercenaire">✕</button></li>';
   }).join('');
   return '<section class="panel p-rec"><h2>Recruter</h2><ul class="rec">' + rows + '</ul>' +
-    '<h3>Mercenaires (ligne libre)</h3>' + (free ? '<ul class="free">' + free + '</ul>' : '') +
+    (mrows ? '<h3>Mercenaires payés en gloire <span class="en">· 0–1 chacun</span></h3><ul class="rec">' + mrows + '</ul>' : '') + '<h3>Autres mercenaires (ligne libre)</h3>' + (free ? '<ul class="free">' + free + '</ul>' : '') +
     '<div class="addfree"><input id="free-name" type="text" placeholder="Nom" aria-label="Nom du mercenaire à ajouter"><input id="free-cost" type="number" inputmode="numeric" min="0" placeholder="Coût" aria-label="Coût du mercenaire à ajouter">' +
     '<button type="button" class="btn sm" data-act="free-add">Ajouter</button></div></section>';
 }
@@ -2844,11 +3236,11 @@ function card(m) {
     '<div class="kws" aria-label="Mots-clés">' + kwChips(p.kw) + '</div>' +
     (options(m) ? '<div class="opts">' + options(m) + '</div>' : '') +
     (eqs ? '<ul class="eqs">' + eqs + '</ul>' : '') +
-    '<div class="eq-actions"><button type="button" class="btn" data-act="picker" data-mid="' + m.id + '" data-fk="pk-' + m.id + '" aria-expanded="' + open + '">' + (open ? 'Fermer le choix' : '+ Équipement') + '</button></div>' +
+    (t.merc && t.buys !== 'melee' ? '' : '<div class="eq-actions"><button type="button" class="btn" data-act="picker" data-mid="' + m.id + '" data-fk="pk-' + m.id + '" aria-expanded="' + open + '">' + (open ? 'Fermer le choix' : '+ Équipement') + '</button></div>') +
     (open ? picker(m) : '') +
     fx(m, p);
   return '<article class="card' + (probs.length ? ' bad' : '') + '"><div class="card-h"><div class="ttl"><span class="nm">' + esc(m.name || t.fr) + '</span><span class="en">' + esc(m.name ? t.fr + ' · ' : '') + esc(t.en) + (elite ? ' · ÉLITE' : '') + '</span></div>' +
-    '<div class="tools"><span class="total num">' + c.d + IC_D.replace('class="ic"', 'class="ic" style="width:.62em;height:.62em"') + (c.g ? '<small>+' + c.g + IC_G + '</small>' : '') + '</span>' +
+    '<div class="tools"><span class="total num">' + (c.d === 0 && c.g ? c.g + IC_G.replace('class="ic"', 'class="ic" style="width:.62em;height:.62em"') : c.d + IC_D.replace('class="ic"', 'class="ic" style="width:.62em;height:.62em"') + (c.g ? '<small>+' + c.g + IC_G + '</small>' : '')) + '</span>' +
     '<button type="button" class="btn sm" data-act="dup-model" data-mid="' + m.id + '" data-fk="dup-' + m.id + '" aria-label="Dupliquer">Dupliquer</button>' +
     '<button type="button" class="x" data-act="rm-model" data-mid="' + m.id + '" data-fk="del-' + m.id + '" aria-label="Retirer la figurine">✕</button></div></div>' +
     '<div class="card-b">' + body + '</div></article>';

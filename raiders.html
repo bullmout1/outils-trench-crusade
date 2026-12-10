@@ -1124,7 +1124,7 @@ var TYPE_ORDER = ['captain', 'commando', 'chorister', 'anointed', 'raider', 'wre
 var FACTION_RULES = [
   { n: 'Rapide comme l’éclair (Fast as Lightning)', t: 'Ajoutez +1 DÉ au jet de résolution risqué des figurines de la bande qui effectuent une ACTION de Course.' },
   { n: 'Avancée discrète (Unseen Advance)', t: 'Jusqu’à 3 figurines sans le mot-clé ÉLITE peuvent recevoir le mot-clé INFILTRATEUR pour +10 ducats chacune.' },
-  { n: 'Mercenaires', t: 'La bande peut utiliser tous les mercenaires Déchus accessibles aux bandes HÉRÉTIQUES. Ajoutez-les en « ligne libre » (nom et coût).' }
+  { n: 'Mercenaires', t: 'Mercenaires du Compendium v1.1 accessibles aux bandes HÉRÉTIQUES (Sorcier goétique, Mangeur de péchés, Gardien des Écritures) : payés en gloire ✳, 0–1 chacun, équipement fixe (seul le Gardien achète ses armes de corps à corps, en ducats). Ils ne profitent pas des règles de bande visant les « figurines d’une bande HÉRÉTIQUE ». Les autres mercenaires s’ajoutent en « ligne libre ».' }
 ];
 
 var VARIANTS = {
@@ -1155,6 +1155,211 @@ var VARIANTS = {
     ]
   }
 };
+
+/* ───────────── Mercenaires (Compendium v1.1) ───────────── */
+var MERC_DEF = {
+ "warlock": {
+  "fr": "Sorcier goétique",
+  "en": "Goetic Warlock",
+  "cost": 4,
+  "mv": "6\"",
+  "r": "+1",
+  "m": "+1",
+  "arm": -2,
+  "base": "40 mm",
+  "elite": false,
+  "kw": [
+   "MERCENAIRE",
+   "ARTIFICIEL",
+   "DÉMONIAQUE",
+   "PEUR"
+  ],
+  "desc": "Prêtre, prophète ou moine capturé, torturé dans les usines de mort du Troisième Cercle de l’Enfer, son squelette encore vivant enfermé dans une armure infernale estampillée de runes goétiques. Déchu. Recruté par les bandes HÉRÉTIQUES et la COUR.",
+  "incl": [
+   {
+    "fr": "Armure renforcée",
+    "en": "Reinforced Armour",
+    "detail": "Armure · –2 MODIFICATEURS BLESSURE",
+    "kw": [
+     "–2 MODIFICATEURS BLESSURE"
+    ]
+   },
+   {
+    "fr": "Griffes de fer éventreuses",
+    "en": "Flaying Iron Claws",
+    "detail": "2 mains · CàC · BALAYAGE 2, CRITIQUE, INNÉ",
+    "kw": [
+     "BALAYAGE 2",
+     "CRITIQUE",
+     "INNÉ"
+    ]
+   }
+  ],
+  "ab": [
+   {
+    "n": "Magie goétique (Goetic Magick)",
+    "t": "Le Sorcier goétique utilise les sorts goétiques et peut effectuer l’ACTION Lancer un sort (voir le livre de la Cour). Dans une bande Légions hérétiques, il paie le coût de ses sorts avec des MARQUEURS SANG placés à côté de figurines ennemies ou de Misérables amis, à la place des MARQUEURS PÉCHÉ. Il a toujours les pouvoirs Regard nécrotique et Portail goétique, qu’il ne peut ni perdre ni remplacer."
+   },
+   {
+    "n": "Pouvoir : Regard nécrotique (Necrotic Gaze) — sort, coût 0",
+    "t": "Effectuez une ACTION Lancer un sort avec le Sorcier : faites alors une attaque de tir d’une portée de 24\", qui peut cibler n’importe quelle figurine (amie ou ennemie), même si le lanceur est à 1\" ou moins d’un ennemi (dans ce cas, pas de cible aléatoire). Sur une réussite ou une réussite critique, ne faites pas de jet de blessure : doublez le nombre de MARQUEURS SANG de la cible (6 au maximum) ; si elle n’en a aucun, placez-en 1."
+   },
+   {
+    "n": "Pouvoir : Portail goétique (Goetic Portal) — sort, coût 2",
+    "t": "Effectuez une ACTION Lancer un sort avec le Sorcier : retirez-le et redéployez-le n’importe où à 6\" ou moins de sa position d’origine (de centre de socle à centre de socle). Cela ne compte ni comme un déplacement ni comme une retraite. S’il est à 1\" ou moins de figurines ennemies sur un socle de 32 mm ou moins, il peut emmener 1 d’entre elles : déployez d’abord le Sorcier, puis la figurine ennemie à 1\" ou moins de lui (même de façon qu’elle chute). Si c’est impossible, elle reste sur place."
+   },
+   {
+    "n": "Présence dérangeante (Disturbing Presence)",
+    "t": "Votre adversaire ne peut pas retirer de MARQUEURS SANG des figurines qui lui appartiennent tant qu’elles sont à 1\" ou moins d’un Sorcier goétique."
+   },
+   {
+    "n": "Étreinte barbelée (Barbed Embrace)",
+    "t": "Une figurine ennemie à 1\" ou moins d’un Sorcier goétique ne peut pas effectuer d’ACTION de Retraite. De plus, placez 1 MARQUEUR SANG à côté des figurines ennemies qui s’activent à 1\" ou moins d’un Sorcier goétique."
+   }
+  ]
+ },
+ "sineater": {
+  "fr": "Mangeur de péchés",
+  "en": "Sin Eater",
+  "cost": 6,
+  "mv": "6\"",
+  "r": "–",
+  "m": "+2",
+  "arm": -2,
+  "base": "50 mm",
+  "elite": false,
+  "kw": [
+   "MERCENAIRE",
+   "DÉMONIAQUE",
+   "PEUR",
+   "FORT",
+   "ROBUSTE",
+   "IMMUNITÉ SHRAPNEL"
+  ],
+  "desc": "Anciens mortels dont la cupidité, jointe à l’influence corruptrice de la Porte de l’Enfer, a fait une forme abominable. Parmi les rares créatures hors du cortège de Belzébuth qu’il juge dignes, leur gloutonnerie sans bornes reflète son essence. Déchu.",
+  "incl": [
+   {
+    "fr": "Armure renforcée",
+    "en": "Reinforced Armour",
+    "detail": "Armure · –2 MODIFICATEURS BLESSURE",
+    "kw": [
+     "–2 MODIFICATEURS BLESSURE"
+    ]
+   },
+   {
+    "fr": "Casque de combat",
+    "en": "Combat Helmet",
+    "detail": "Matériel · IMMUNITÉ SHRAPNEL",
+    "kw": [
+     "IMMUNITÉ SHRAPNEL"
+    ]
+   },
+   {
+    "fr": "Maillet attendrisseur",
+    "en": "Tenderiser Maul",
+    "detail": "2 mains · CàC · +1 MODIFICATEUR BLESSURE, LOURD",
+    "kw": [
+     "+1 MODIFICATEUR BLESSURE",
+     "LOURD"
+    ]
+   }
+  ],
+  "ab": [
+   {
+    "n": "ACTION Dévorer le coupable (Devour the Guilty)",
+    "t": "Un Mangeur de péchés peut effectuer l’ACTION Dévorer le coupable. S’il le fait, choisissez 1 figurine (amie ou ennemie) à 1\" ou moins de lui et sur un socle de 40 mm ou moins. Si elle est ennemie, faites un jet de résolution risqué pour le Mangeur ; si elle est amie, faites un jet de résolution avec +1 DÉ. En cas de réussite ou de réussite critique, la figurine est dévorée : placez-la de côté avec ses marqueurs ; elle est dans le Mangeur et ne peut être affectée ni effectuer d’ACTIONS, sauf ce qui suit. Ses MARQUEURS SANG et MARQUEURS PÉCHÉ peuvent être retirés pour payer le coût de sorts goétiques. Elle est considérée À terre pour l’Initiative et les tests de Moral."
+   },
+   {
+    "n": "Figurine dévorée",
+    "t": "Un Mangeur de péchés n’a qu’une figurine dévorée à la fois, et il a RÉGÉNÉRATION 1 tant qu’il en a une. S’il subit un résultat Hors de combat (même transformé en À terre par ROBUSTE), déployez la figurine dévorée à 1\" ou moins de lui, À terre (même au contact d’ennemis ; si c’est impossible, elle est mise Hors de combat), puis retirez le Mangeur s’il était Hors de combat. Si une figurine dévorée est encore dans le Mangeur à la fin de la partie, elle est considérée Hors de combat. À chaque activation du Mangeur, placez 1 MARQUEUR SANG à côté de la figurine dévorée : dès qu’elle en a 6, elle est mise Hors de combat (même avec ROBUSTE) et n’est plus dans le Mangeur."
+   },
+   {
+    "n": "ACTION Purge (Purge)",
+    "t": "Un Mangeur de péchés avec une figurine dévorée peut effectuer l’ACTION Purge : déployez la figurine à 1\" ou moins de lui, À terre (même de façon qu’elle chute). Si c’est impossible, elle reste dans le Mangeur. Une fois libérée, elle s’active normalement. Le Mangeur ne peut pas cibler avec Dévorer le coupable, durant la même activation, une figurine qu’il vient de purger."
+   },
+   {
+    "n": "Faim de péché (Hunger for Sin)",
+    "t": "Si le Mangeur de péchés fait partie d’une bande de la Cour du Serpent à sept têtes, placez 2 MARQUEURS PÉCHÉ à côté de lui au début de chaque activation où il a une figurine dévorée."
+   },
+   {
+    "n": "Pilon (Mulch) — Maillet attendrisseur",
+    "t": "Quand une figurine avec un Maillet attendrisseur effectue une ACTION de Combat, choisissez entre Coup écrasant (jets de blessure avec +2 MODIFICATEURS BLESSURE au lieu de +1) et Coup balayé (1 attaque de corps à corps contre chaque figurine ennemie à 1\" ou moins, résolues une par une dans l’ordre de votre choix)."
+   }
+  ]
+ },
+ "guardian": {
+  "fr": "Gardien des Écritures",
+  "en": "Scripture Guardian",
+  "cost": 7,
+  "buys": "melee",
+  "mv": "6\"",
+  "r": "+2",
+  "m": "+1",
+  "arm": -2,
+  "base": "40 mm",
+  "elite": false,
+  "kw": [
+   "MERCENAIRE",
+   "GOLEM",
+   "IMMUNITÉ SHRAPNEL"
+  ],
+  "desc": "Créature enterrée en paix dont un texte sacré (ou profané) placé dans les mains a fait un puissant allié, lié à la volonté de ceux qui partagent son alignement. Peut être recruté par toute bande, avec l’alignement de celle-ci.",
+  "incl": [
+   {
+    "fr": "Armure renforcée",
+    "en": "Reinforced Armour",
+    "detail": "Armure · –2 MODIFICATEURS BLESSURE",
+    "kw": [
+     "–2 MODIFICATEURS BLESSURE"
+    ]
+   },
+   {
+    "fr": "Casque de combat",
+    "en": "Combat Helmet",
+    "detail": "Matériel · IMMUNITÉ SHRAPNEL",
+    "kw": [
+     "IMMUNITÉ SHRAPNEL"
+    ]
+   },
+   {
+    "fr": "Écriture vengeresse",
+    "en": "Vengeful Scripture",
+    "detail": "Spécial · Tir 18\" · ASSAUT, IGNORE COUVERT, INNÉ",
+    "kw": [
+     "ASSAUT",
+     "IGNORE COUVERT",
+     "INNÉ"
+    ]
+   }
+  ],
+  "ab": [
+   {
+    "n": "Armes de corps à corps",
+    "t": "Le Gardien doit avoir soit deux armes de corps à corps à 1 main, soit une arme de corps à corps à 2 mains, achetées dans l’armurerie de la bande à leur coût normal (en ducats) et en respectant leurs restrictions (ÉLITE seulement, limite 1, etc.). Elles ont le mot-clé INNÉ."
+   },
+   {
+    "n": "Lent (Slow)",
+    "t": "Traitez un Gardien des Écritures comme ayant une caractéristique de Mouvement de 3\"/Infanterie quand il effectue une ACTION de Course."
+   },
+   {
+    "n": "Désintégration (Unmaking)",
+    "t": "Ajoutez +1 MODIFICATEUR BLESSURE pour chaque MARQUEUR SANG de l’ennemi (en plus des bénéfices obtenus si vous les dépensez pour modifier le jet de blessure). Si le jet de réussite d’une attaque de tir faite avec l’Écriture vengeresse est une réussite critique, faites un jet de blessure contre la figurine ennemie avec IGNORE ARMURE, +1 DÉ BLESSURE et +1 MODIFICATEUR BLESSURE par MARQUEUR SANG qu’elle a, en plus du +1 MODIFICATEUR BLESSURE par MARQUEUR SANG déjà décrit."
+   },
+   {
+    "n": "Parole (Spoken)",
+    "t": "Une figurine peut effectuer une attaque de tir avec l’Écriture vengeresse même à 1\" ou moins d’une figurine ennemie. Si elle le fait, elle doit cibler une figurine ennemie à 1\" ou moins, et on ne lance pas pour déterminer la cible au hasard."
+   }
+  ]
+ }
+};
+var MERC_TYPES = ['warlock', 'sineater', 'guardian'];
+MERC_TYPES.forEach(function (id) {
+  var d = MERC_DEF[id];
+  TYPES[id] = { fr: d.fr, en: d.en + ' (mercenaire)', cost: d.cost, cur: 'g', merc: true, buys: d.buys || null, mv: d.mv, r: d.r, m: d.m, arm: d.arm, base: d.base, elite: d.elite, kw: d.kw, desc: d.desc };
+});
+TYPE_ORDER = TYPE_ORDER.concat(MERC_TYPES);
+Object.keys(VARIANTS).forEach(function (v) { MERC_TYPES.forEach(function (id) { VARIANTS[v].lim[id] = [0, 1]; }); });
+function baseCur(m) { return TYPES[m.type].cur || 'd'; }
 
 /* ───────────── Modèles ───────────── */
 var _uid = 1;
@@ -1197,6 +1402,7 @@ function check(st, m, it, skip) {
   m.eq.forEach(function (id, i) { if (i !== skip) have.push(ITEMS[id]); });
   var t = m.type, elite = isElite(st, m);
   function no(r) { return { ok: false, reason: r }; }
+  if (TYPES[t].merc && !(TYPES[t].buys === 'melee' && it.cat === 'melee')) return no('Mercenaire : équipement fixe (Battlekit), aucun autre objet');
 
   if (t === 'seahag' && (it.cat === 'ranged' || it.cat === 'grenade')) return no('La Sorcière des mers n’a ni arme de tir ni grenades');
   if (t === 'commando') {
@@ -1267,6 +1473,7 @@ function baseCost(st, m) {
 }
 function modelCost(st, m) {
   var d = baseCost(st, m), g = 0;
+  if (baseCur(m) === 'g') { g = d; d = 0; }
   if (legOn(m)) d += 10;
   if (infOn(st, m)) d += 10;
   if (chorusOn(st, m)) d += 20;
@@ -1348,6 +1555,7 @@ function profile(st, m) {
   var bomb = null;
   if (m.type === 'seahag') bomb = { w: INFERNAL_BOMB, mine: m.mines ? INFERNAL_MINE : null };
 
+  if (t.merc) { ab = ab.concat(MERC_DEF[m.type].ab); incl = incl.concat(MERC_DEF[m.type].incl); }
   return { mv: t.mv + ' / Infanterie', tir: dice(tir), cc: dice(cc), ccNote: ccNote, arm: inj, base: base, kw: kw, ab: ab, incl: incl, bomb: bomb };
 }
 
@@ -1380,6 +1588,10 @@ function modelIssues(st, m) {
   }
   if (m.inf && m.type !== 'commando' && isElite(st, m)) out.push('INFILTRATEUR : réservé aux figurines sans ÉLITE');
   if (m.abyss && m.type === 'commando' && !hasReinforced(m)) out.push('Armure abyssale : nécessite l’Armure renforcée');
+  if (m.type === 'guardian') {
+    var gh = 0; m.eq.forEach(function (id) { if (ITEMS[id].cat === 'melee') gh += ITEMS[id].hands; });
+    if (gh !== 2) out.push('Gardien des Écritures : deux armes de corps à corps à 1 main ou une arme à 2 mains (' + gh + ' main' + (gh > 1 ? 's' : '') + ' actuellement)');
+  }
   return out;
 }
 function validate(st) {
@@ -1447,11 +1659,12 @@ function listText(st) {
       if (m.type === 'seahag' && m.mines) opts.push('Mines infernales');
       if (abyssOn(m)) opts.push('Armure abyssale');
       if (m.type === 'anointed' && isElite(st, m)) opts.push('ÉLITE');
-      var cost = c.d + ' ducats' + (c.g ? ' + ' + c.g + ' gloire' : '');
+      var cost = (c.d || !c.g ? c.d + ' ducats' : '') + (c.g ? (c.d ? ' + ' : '') + c.g + ' gloire' : '');
       L.push('• ' + modelLabel(st, m) + ' — ' + cost);
       var bits = opts.concat(m.eq.map(function (id) { var it = ITEMS[id]; return it.fr + ' (' + it.cost + (it.cur === 'g' ? '✳' : '') + ')'; }));
       if (m.type === 'seahag') bits.unshift('Bombes infernales');
       if (m.type === 'anointed') bits.unshift('Armure renforcée, Marque infernale');
+      if (TYPES[ty].merc) bits.unshift(MERC_DEF[ty].incl.map(function (x) { return x.fr; }).join(', '));
       if (bits.length) L.push('    ' + bits.join(' · '));
     });
   });
@@ -1524,6 +1737,8 @@ var KWG = {
   '+/–DÉ BLESSURE': ['+/–DÉ BLESSURE', 'Effet', 'Des dés qui s’ajoutent aux jets de blessure. Si le mot-clé s’applique à une arme, les dés s’ajoutent uniquement aux jets de blessure des attaques portées avec elle.'],
   '+/–MODIFICATEUR BLESSURE': ['+/–MODIFICATEUR BLESSURE', 'Effet', 'Des modificateurs qui s’appliquent au résultat d’un jet de blessure. Si le mot-clé s’applique à une arme, le modificateur s’ajoute uniquement aux jets de blessure des attaques portées avec elle.'],
   'ACTION': ['ACTION', 'Trait', 'Une activité qu’une figurine peut accomplir lors de son activation. Les ACTIONS standards comprennent le Déplacement, la Course, le Tir et le Combat.'],
+  'MERCENAIRE': ['MERCENAIRE', 'Trait', 'Cette figurine est un mercenaire, recruté avec des points de gloire ✳. Elle ne profite pas des règles de bande qui visent les « figurines d’une bande [Faction] », mais compte comme amie pour les autres règles de sa bande.'],
+  'INNÉ': ['INNÉ', 'Trait', 'Cet équipement fait partie intégrante de la figurine : il ne peut être ni retiré, ni vendu, ni échangé.'],
   'ARTIFICIEL': ['ARTIFICIEL', 'Trait', 'Cette figurine n’est pas d’origine biologique, mais a été construite à partir d’éléments non organiques.'],
   'ASSAUT': ['ASSAUT', 'Effet', 'Les attaques de tir effectuées avec cette arme n’empêchent pas la figurine d’effectuer une ACTION de Charge ou de Combat lors d’une même activation.'],
   'AUTOMATIQUE': ['AUTOMATIQUE (X)', 'Effet', 'Quand vous déclarez une ACTION de Tir avec une arme dotée de ce mot-clé, vous pouvez effectuer X attaques de tir, l’une après l’autre. Elles peuvent cibler différentes figurines ennemies, pourvu qu’elles se trouvent toutes à 6" ou moins les unes des autres et respectent les critères d’éligibilité standards. Résolvez chaque attaque séparément, en répétant les étapes 2 à 6 de la séquence d’attaque de tir. Tout MARQUEUR SANG ou MARQUEUR BÉNÉDICTION dépensé n’affecte que le jet de blessure de l’attaque lors de laquelle on le dépense.'],
@@ -1652,6 +1867,7 @@ function cardList(st) {
 }
 
 var API = {
+  baseCur: baseCur, MERC_TYPES: MERC_TYPES, MERC_DEF: MERC_DEF,
   example: example, sample: sample, SAMPLES: SAMPLES, CAT: CAT, CAT_ORDER: CAT_ORDER, ITEMS: ITEMS, TYPES: TYPES, TYPE_ORDER: TYPE_ORDER, VARIANTS: VARIANTS, FACTION_RULES: FACTION_RULES,
   INFERNAL_BOMB: INFERNAL_BOMB, newModel: newModel, newState: newState, uid: uid,
   isElite: isElite, chorusOn: chorusOn, legOn: legOn, abyssOn: abyssOn, infOn: infOn, hasReinforced: hasReinforced,
@@ -2132,11 +2348,12 @@ function draw(ctx, d, f, paint, defs) {
     ctx.fillStyle = RED; ctx.font = F('400', ts, HEAD); ctx.fillText(d.name.toUpperCase(), x0, y + 7);
     ctx.fillStyle = GREY; ctx.font = F('500', 3.2);
     ctx.fillText(d.en + (d.elite ? ' · ÉLITE' : ''), x0, y + 12.2);
-    rrect(ctx, right - badgeW, y, badgeW, d.cost.g ? 15.5 : 12.5, 3.2); ctx.fillStyle = RED; ctx.fill();
+    var gOnly = !d.cost.d && d.cost.g;
+    rrect(ctx, right - badgeW, y, badgeW, d.cost.g && !gOnly ? 15.5 : 12.5, 3.2); ctx.fillStyle = RED; ctx.fill();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = F('400', 8.2, HEAD);
-    ctx.fillText(String(d.cost.d), right - badgeW / 2, y + 7.6);
-    ctx.font = F('700', 2.5); ctx.fillText('DUCATS', right - badgeW / 2, y + 11);
-    if (d.cost.g) { ctx.font = F('700', 2.8); ctx.fillText('+ ' + d.cost.g + ' GLOIRE', right - badgeW / 2, y + 14.3); }
+    ctx.fillText(String(gOnly ? d.cost.g : d.cost.d), right - badgeW / 2, y + 7.6);
+    ctx.font = F('700', 2.5); ctx.fillText(gOnly ? 'GLOIRE' : 'DUCATS', right - badgeW / 2, y + 11);
+    if (d.cost.g && !gOnly) { ctx.font = F('700', 2.8); ctx.fillText('+ ' + d.cost.g + ' GLOIRE', right - badgeW / 2, y + 14.3); }
     ctx.textAlign = 'left';
     if (art) {
       ctx.save(); rrect(ctx, M, y, aw, ah, 2.6); ctx.clip();
@@ -2148,7 +2365,7 @@ function draw(ctx, d, f, paint, defs) {
   }
   var yTop = y;
   y += 16.5;
-  if (d.cost.g) y += 2.6;
+  if (d.cost.g && d.cost.d) y += 2.6;
   if (paint) { ctx.strokeStyle = RED; ctx.lineWidth = 0.45; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(right, y); ctx.stroke(); }
   y += 5;
 
@@ -2504,9 +2721,9 @@ function sheetCanvas(d, imgs, info) {
   ctx.fillStyle = INK; ctx.font = F('700', 4.1); ctx.fillText(fit(ctx, d.tname + (d.elite ? ' · ÉLITE' : ''), lw - 30, F('700', 4.1)), M, y0 + 29);
   hline(ctx, M, M + lw - 26, y0 + 31, GREY, 0.4);
   lab(ctx, 'Coût', M + lw - 23, y0 + 22, 2.5);
-  money(ctx, M + lw, y0 + 29, d.cost.d, 'd', 4.4);
+  if (!d.cost.d && d.cost.g) money(ctx, M + lw, y0 + 29, d.cost.g, 'g', 4.4); else money(ctx, M + lw, y0 + 29, d.cost.d, 'd', 4.4);
   hline(ctx, M + lw - 23, M + lw, y0 + 31, GREY, 0.4);
-  if (d.cost.g) money(ctx, M + lw, y0 + 36.5, d.cost.g, 'g', 3.6);
+  if (d.cost.g && d.cost.d) money(ctx, M + lw, y0 + 36.5, d.cost.g, 'g', 3.6);
 
   var ty = y0 + ah + 5, wts = [1.5, 1, 1.3, 1, 1], tw = wts.reduce(function (p, q) { return p + q; }, 0), cx = M;
   d.stats.forEach(function (c, i) {
@@ -2788,8 +3005,8 @@ function hud(tot) {
 
 function recruit() {
   var V = VR[st.variant];
-  var rows = C.TYPE_ORDER.map(function (ty) {
-    var t = T[ty], lim = V.lim[ty], n = count(ty), cost = C.baseCost(st, { type: ty });
+  var recRow = function (ty) {
+    var t = T[ty], lim = V.lim[ty], n = count(ty), cost = C.baseCost(st, { type: ty }), gl = !!t.merc;
     if (lim[1] === 0) {
       return '<li class="off"><div><span class="nm">' + esc(t.fr) + '</span><span class="en">' + esc(t.en) + '</span></div><span></span><span></span><span class="na">Non autorisé dans « ' + esc(V.fr) + ' ».</span></li>';
     }
@@ -2797,15 +3014,16 @@ function recruit() {
     var full = n >= lim[1];
     return '<li><div><span class="nm">' + esc(t.fr) + '</span><span class="en">' + esc(t.en) + (rng ? ' · ' + rng + ' par bande' : '') + '</span></div>' +
       '<span class="cnt">' + n + (lim[1] < 99 ? ' / ' + lim[1] : '') + '</span>' +
-      '<button type="button" class="btn sm' + (n < lim[0] ? ' pri' : '') + '" data-act="add-model" data-t="' + ty + '" data-fk="add-' + ty + '"' + (full ? ' disabled' : '') + ' aria-label="Recruter ' + esc(t.fr) + '">' + (full ? 'Max' : '+ ' + cost) + '</button></li>';
-  }).join('');
+      '<button type="button" class="btn sm' + (n < lim[0] ? ' pri' : '') + '" data-act="add-model" data-t="' + ty + '" data-fk="add-' + ty + '"' + (full ? ' disabled' : '') + ' aria-label="Recruter ' + esc(t.fr) + '">' + (full ? 'Max' : '+ ' + cost + (gl ? IC_G : '')) + '</button></li>';
+  };
+  var rows = C.TYPE_ORDER.filter(function (ty) { return !T[ty].merc; }).map(recRow).join(''), mrows = C.TYPE_ORDER.filter(function (ty) { return T[ty].merc; }).map(recRow).join('');
   var free = st.free.map(function (f) {
     return '<li><input type="text" value="' + esc(f.name) + '" placeholder="Nom du mercenaire" aria-label="Nom du mercenaire" data-act="free-name" data-fid="' + f.id + '">' +
       '<input type="number" inputmode="numeric" min="0" value="' + f.cost + '" aria-label="Coût en ducats" data-act="free-cost" data-fid="' + f.id + '">' +
       '<button type="button" class="x" data-act="free-rm" data-fid="' + f.id + '" aria-label="Retirer le mercenaire">✕</button></li>';
   }).join('');
   return '<section class="panel p-rec"><h2>Recruter</h2><ul class="rec">' + rows + '</ul>' +
-    '<h3>Mercenaires (ligne libre)</h3>' + (free ? '<ul class="free">' + free + '</ul>' : '') +
+    (mrows ? '<h3>Mercenaires payés en gloire <span class="en">· 0–1 chacun</span></h3><ul class="rec">' + mrows + '</ul>' : '') + '<h3>Autres mercenaires (ligne libre)</h3>' + (free ? '<ul class="free">' + free + '</ul>' : '') +
     '<div class="addfree"><input id="free-name" type="text" placeholder="Nom" aria-label="Nom du mercenaire à ajouter"><input id="free-cost" type="number" inputmode="numeric" min="0" placeholder="Coût" aria-label="Coût du mercenaire à ajouter">' +
     '<button type="button" class="btn sm" data-act="free-add">Ajouter</button></div></section>';
 }
@@ -2890,11 +3108,11 @@ function card(m) {
     '<div class="kws" aria-label="Mots-clés">' + kwChips(p.kw) + '</div>' +
     (options(m) ? '<div class="opts">' + options(m) + '</div>' : '') +
     (eqs ? '<ul class="eqs">' + eqs + '</ul>' : '') +
-    '<div class="eq-actions"><button type="button" class="btn" data-act="picker" data-mid="' + m.id + '" data-fk="pk-' + m.id + '" aria-expanded="' + open + '">' + (open ? 'Fermer le choix' : '+ Équipement') + '</button></div>' +
+    (t.merc && t.buys !== 'melee' ? '' : '<div class="eq-actions"><button type="button" class="btn" data-act="picker" data-mid="' + m.id + '" data-fk="pk-' + m.id + '" aria-expanded="' + open + '">' + (open ? 'Fermer le choix' : '+ Équipement') + '</button></div>') +
     (open ? picker(m) : '') +
     fx(m, p);
   return '<article class="card' + (probs.length ? ' bad' : '') + '"><div class="card-h"><div class="ttl"><span class="nm">' + esc(m.name || t.fr) + '</span><span class="en">' + esc(m.name ? t.fr + ' · ' : '') + esc(t.en) + (elite ? ' · ÉLITE' : '') + '</span></div>' +
-    '<div class="tools"><span class="total num">' + c.d + IC_D.replace('class="ic"', 'class="ic" style="width:.62em;height:.62em"') + (c.g ? '<small>+' + c.g + IC_G + '</small>' : '') + '</span>' +
+    '<div class="tools"><span class="total num">' + (c.d === 0 && c.g ? c.g + IC_G.replace('class="ic"', 'class="ic" style="width:.62em;height:.62em"') : c.d + IC_D.replace('class="ic"', 'class="ic" style="width:.62em;height:.62em"') + (c.g ? '<small>+' + c.g + IC_G + '</small>' : '')) + '</span>' +
     '<button type="button" class="btn sm" data-act="dup-model" data-mid="' + m.id + '" data-fk="dup-' + m.id + '" aria-label="Dupliquer">Dupliquer</button>' +
     '<button type="button" class="x" data-act="rm-model" data-mid="' + m.id + '" data-fk="del-' + m.id + '" aria-label="Retirer la figurine">✕</button></div></div>' +
     '<div class="card-b">' + body + '</div></article>';
