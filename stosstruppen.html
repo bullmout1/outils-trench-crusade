@@ -126,6 +126,7 @@ h3 { margin: 14px 0 6px; font-size: 12px; letter-spacing: 0.14em; text-transform
 /* ── Effectif ── */
 .banner { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 10px 14px; margin-bottom: 14px; border: 1px dashed var(--rust); color: var(--ink); background: var(--surface); }
 .banner b { color: var(--rust); }
+.bacts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .empty { padding: 28px 18px; border: 1px dashed var(--line); text-align: center; color: var(--muted); }
 .cards { display: grid; gap: 14px; }
 .card { background: var(--surface); border: 1px solid var(--line); min-width: 0; }
@@ -1002,7 +1003,7 @@ reg({ id: 'flame', fr: 'Lance-flammes', en: 'Flamethrower', cat: 'ranged', hands
 reg({ id: 'hflame', fr: 'Lance-flammes lourd', en: 'Heavy Flamethrower', cat: 'ranged', hands: 2, cost: 55, limit: 1, range: '10"', kw: ['–1 DÉ BLESSURE', 'AUTOMATIQUE 2', 'FEU', 'IGNORE ARMURE', 'LANCE-FLAMMES', 'LOURD'] });
 reg({ id: 'heavy_shotgun', fr: 'Arme lourde à chevrotine', en: 'Heavy Shotgun', cat: 'ranged', hands: 2, cost: 20, limit: 2, combo: true, range: '12"', kw: ['+1 DÉ', '+1 DÉ BLESSURE', 'CHEVROTINE', 'LOURD'],
   sp: [{ n: 'Cartouche d’alliage tungstène-orichalque', t: 'Ajoutez +1 DÉ BLESSURE aux jets des attaques de tir à portée courte.' }] });
-reg({ id: 'mg', fr: 'Mitrailleuse', en: 'Machine Gun', cat: 'ranged', hands: 2, cost: 50, limit: 1, range: '36"', kw: ['AUTOMATIQUE 3', 'LOURD', 'RECHARGEMENT'] });
+reg({ id: 'mg', fr: 'Mitrailleuse', en: 'Machine Gun', cat: 'ranged', hands: 2, cost: 40, limit: 1, range: '36"', kw: ['AUTOMATIQUE 3', 'LOURD', 'RECHARGEMENT'] });
 reg({ id: 'pistol', fr: 'Pistolet', en: 'Pistol', cat: 'ranged', hands: 1, cost: 6, dual: true, range: '12"/CàC', kw: ['PISTOLET'] });
 reg({ id: 'semi', fr: 'Fusil semi-automatique', en: 'Semi-Automatic Rifle', cat: 'ranged', hands: 2, cost: 15, lug: true, range: '24"', kw: ['ASSAUT'] });
 reg({ id: 'shotgun', fr: 'Arme à chevrotine', en: 'Shotgun', cat: 'ranged', hands: 2, cost: 10, lug: true, combo: true, range: '12"', kw: ['+1 DÉ', 'CHEVROTINE'] });
@@ -1061,8 +1062,8 @@ reg({ id: 'armour_machine', fr: 'Armure de machine', en: 'Machine Armour', cat: 
   sp: [{ n: 'Massif (Bulky)', t: 'Le socle d’une figurine en Armure de machine passe à 40 mm (sauf s’il est déjà de 40 mm ou plus). De plus, elle ne peut pas être équipée d’un Bouclier de tranchée et son bonus de charge est de D3" au lieu de D6".' },
     { n: 'Position tenue (Standfast)', t: 'Quand une figurine en Armure de machine subit un résultat À terre sur la table de blessure, il est traité comme un résultat Touche mineure.' }],
   note: 'Alliage divin le plus rare et dernière technologie de la Nouvelle-Antioche : elle fait de son porteur un véritable char.' });
-reg({ id: 'eng_armour', fr: 'Armure de corps d’ingénieur', en: 'Engineer Body Armour', cat: 'armour', cost: 45, inj: -2, hidden: true, types: ['engineer'], kw: ['–2 MODIFICATEURS BLESSURE', 'IMMUNITÉ SHRAPNEL'], grant: ['IMMUNITÉ SHRAPNEL'],
-  sp: [{ n: 'Armure à caissons balistiques (Ballistic Box Armour)', t: 'Ajoutez –1 DÉ BLESSURE aux jets de blessure d’une figurine dotée d’une armure de corps d’ingénieur qui a été touchée par une attaque avec le mot-clé SHRAPNEL.' }],
+reg({ id: 'eng_armour', fr: 'Armure de corps d’ingénieur', en: 'Engineer Body Armour', cat: 'armour', cost: 45, inj: -2, hidden: true, types: ['engineer'], kw: ['+1 DÉ BLESSURE', 'INNÉ', 'RISQUÉ'],
+  sp: [{ n: 'Armure à caissons balistiques (Ballistic Box Armour)', t: 'Ajoutez –1 DÉ BLESSURE aux jets de blessure avec le mot-clé SHRAPNEL contre une figurine dotée d’une armure de corps d’ingénieur, même si le jet de blessure a aussi le mot-clé IGNORE ARMURE.' }],
   note: 'Armure renforcée spécialement conçue pour les ingénieurs de combat de la Nouvelle-Antioche.' });
 
 /* Matériel */
@@ -1114,7 +1115,7 @@ var TYPES = {
     desc: 'Athlètes décorés, formés au combat rapproché en équipe : experts en grenades, gourdins et haches, ils fondent sur l’ennemi à travers les tranchées.'
   },
   engineer: {
-    fr: 'Ingénieur de combat', en: 'Combat Engineer', cost: 80, mv: '6"', r: '+0', m: '+1', arm: -2, base: 25, elite: false,
+    fr: 'Ingénieur de combat', en: 'Combat Engineer', cost: 80, mv: '6"', r: '+1', m: '+0', arm: -2, base: 25, elite: false,
     kw: ['NOUVELLE-ANTIOCHE', 'IMMUNITÉ MINÉ'],
     desc: 'Lourdement blindé et spécialisé dans le déminage et la manipulation des menaces du champ de bataille : obélisques impies, Graal noir, barbelés sensibles.'
   },
@@ -1228,7 +1229,6 @@ function heavyCount(m, have) {
   var n = 0, ignored = false;
   have.forEach(function (x) {
     if (x.kw.indexOf('LOURD') < 0) return;
-    if (m.type === 'engineer' && x.id === 'satchel' && !ignored) { ignored = true; return; }
     n++;
   });
   return n;
@@ -1270,10 +1270,9 @@ function check(st, m, it, skip) {
   if (it.cat === 'gear' && have.some(function (x) { return x.id === it.id; })) return no('Déjà équipé');
   if (it.headgear && have.some(function (x) { return x.headgear; })) return no('Une seule coiffe');
 
-  /* Un seul équipement LOURD par figurine (la sacoche de l’ingénieur est exemptée) */
+  /* Un seul équipement LOURD par figurine */
   if (it.kw.indexOf('LOURD') >= 0) {
-    var ignoredSatchel = t === 'engineer' && it.id === 'satchel';
-    if (!ignoredSatchel && heavyCount(m, have) >= 1) return no('Un seul équipement avec le mot-clé LOURD');
+    if (heavyCount(m, have) >= 1) return no('Un seul équipement avec le mot-clé LOURD');
   }
 
   /* Baïonnette */
@@ -1355,7 +1354,7 @@ function profile(st, m) {
       ab.push({ n: 'ACTION Halte au feu ! (Hold Your Fire!)', t: 'Le Hauptmann ordonne à sa bande de cesser le feu, forçant l’ennemi à bouger en premier. Il peut effectuer l’ACTION Halte au feu ! S’il le fait, choisissez 1 figurine ennemie dans sa ligne de vue que l’adversaire a le droit d’activer. L’activation du Hauptmann prend alors fin, et l’adversaire doit activer la figurine que vous avez choisie.' });
       break;
     case 'sniper':
-      ab.push({ n: 'Foi absolue (Absolute Faith)', t: 'Les Prêtres snipers ne se servent pas de leur vue pour viser leurs ennemis. Le joueur adverse ne peut pas dépenser de MARQUEURS SANG pour ajouter des –DÉS à une attaque de tir d’un Prêtre sniper.' });
+      ab.push({ n: 'Foi absolue (Absolute Faith)', t: 'Les Prêtres snipers ne se servent pas de leur vue pour viser leurs ennemis. Le joueur adverse ne peut pas dépenser de MARQUEURS SANG pour ajouter des –DÉS à une attaque de tir d’un Prêtre sniper. En campagne, un Prêtre sniper traite la blessure Perte d’un œil comme un Rétablissement complet.' });
       ab.push({ n: 'ACTION Viser (Aim)', t: 'Un Prêtre sniper peut effectuer une ACTION Viser. S’il le fait, faites un jet de résolution risqué pour la figurine en ajoutant +2 DÉS au jet. En cas d’échec, rien ne se passe et l’activation du Prêtre sniper prend fin. En cas de réussite ou de réussite critique, pour le reste de l’activation, ajoutez +2 DÉS aux jets de résolution des attaques de tir effectuées par le Prêtre sniper.' });
       break;
     case 'feldkaplan':
@@ -1366,7 +1365,6 @@ function profile(st, m) {
       ab.push({ n: 'Charge de choc (Shock Charge)', t: 'Quand vous lancez le bonus de charge d’un Stosstruppen, lancez 1 d6 supplémentaire et ne retenez que le dé le plus élevé pour déterminer le bonus.' });
       break;
     case 'engineer':
-      ab.push({ n: 'Démolition sur le champ de bataille (Battlefield Demolition)', t: 'Vous pouvez ignorer l’effet du mot-clé LOURD pour 1 Sacoche d’explosif d’un ingénieur de combat. Un ingénieur de combat ne peut toujours pas avoir plus d’1 arme (de n’importe quel type) avec le mot-clé LOURD.' });
       ab.push({ n: 'ACTION Poser une mine (Set Mine)', t: 'Un ingénieur de combat peut effectuer l’ACTION Poser une mine s’il est au contact d’un élément de terrain d’au plus 8" sur 8" qui n’a pas le mot-clé MINÉ. S’il le fait, faites un jet de résolution pour la figurine en ajoutant +2 DÉS au jet. En cas d’échec, rien ne se passe. En cas de réussite ou de réussite critique, l’élément de terrain gagne le mot-clé MINÉ.' });
       ab.push({ n: 'Désamorcer la mine (Defuse Mine)', t: 'Quand vous déplacez un ingénieur de combat au contact d’un marqueur ou d’un élément de terrain avec le mot-clé MINÉ, vous pouvez annoncer qu’il tentera de désamorcer la mine avant qu’elle n’explose (voir MINÉ). Si vous le faites, effectuez un jet de résolution risqué pour la figurine. En cas d’échec, la mine explose et l’activation de l’ingénieur prend fin. En cas de réussite ou de réussite critique, la mine n’explose pas et le marqueur ou l’élément de terrain perd le mot-clé MINÉ. Une figurine qui pose une mine sur un élément de terrain peut la désamorcer automatiquement si elle se déplace à son contact (sans jet de résolution risqué).' });
       ab.push({ n: 'ACTION Fortifier (Fortify)', t: 'Un ingénieur de combat peut effectuer l’ACTION Fortifier. S’il le fait, faites un jet de résolution risqué pour la figurine. En cas d’échec, son activation prend fin. En cas de réussite ou de réussite critique, l’ingénieur de combat a le mot-clé COUVERT jusqu’à ce qu’il s’éloigne de sa position actuelle.' });
@@ -1523,21 +1521,35 @@ function serialize(st) {
     free: st.free.map(function (f) { return { name: f.name, cost: f.cost }; }) });
 }
 
-/* Liste d’exemple affichée à l’ouverture (clairement signalée dans l’interface) */
-function example() {
-  var s = newState();
-  function add(type, eq, o) { var m = newModel(type); m.eq = eq; if (o) for (var k in o) m[k] = o[k]; s.models.push(m); return m; }
-  add('hauptmann', ['tank_sword', 'armour_reinf'], { rapid: true });
-  add('feldkaplan', ['sword', 'pistol', 'holy_smoke']);
-  add('stoss', ['smg', 'club'], { rapid: true, ft: 1 });
-  add('stoss', ['smg', 'club'], { rapid: true, ft: 1 });
-  add('stoss', ['sword', 'club', 'frag'], { rapid: true });
-  add('stoss', ['sword'], { infil: true });
-  add('yeoman', ['bolt']);
-  add('engineer', ['satchel']);
-  add('medic', []);
+/* Listes d’exemple officielles du Compendium v1.1 (6e Gardekorps de Königsberg, 698 ducats) */
+var SAMPLES = {
+  oblique: { fr: 'Ordre oblique (Cuirassiers de la Garde)', note: 'Option A du guide de montage', models: [
+    ['hauptmann', 'Frederica von Goltz', ['tank_sword', 'frag', 'armour_reinf', 'helmet', 'gasmask'], { rapid: true }],
+    ['feldkaplan', 'Rudolf Leopold III', ['tank_sword', 'frag', 'armour_std', 'helmet', 'gasmask', 'holy_smoke']],
+    ['stoss', 'Jens von Bismarck', ['sword', 'club', 'frag', 'armour_std', 'helmet'], { rapid: true }],
+    ['stoss', 'Ludwig von Jahn', ['sword', 'club', 'frag', 'armour_std', 'gasmask'], { rapid: true, infil: true }],
+    ['stoss', 'Lars von Jahn', ['club', 'frag', 'armour_std', 'helmet'], { rapid: true }],
+    ['yeoman', '« Kleine » Hans Plamann', ['pistol', 'helmet', 'instrument']],
+    ['yeoman', 'Otto Laubach', ['flame', 'helmet', 'medikit']],
+    ['yeoman', 'Hugo Graff von Ense', ['bolt', 'bayonet', 'club', 'helmet']]
+  ], warn: 'Dans le Compendium, Hugo porte un Fusil à verrou, une Baïonnette et un Gourdin ; la Baïonnette occupe 2 mains, l’outil le signale donc en erreur. Les Équipes de tir ne sont pas précisées : à choisir sur les fiches.' },
+  blitz: { fr: 'Formation Blitzkrieg', note: 'Option B du guide de montage', models: [
+    ['hauptmann', 'Frederica von Goltz', ['auto_rifle', 'tank_sword', 'frag', 'armour_std'], { rapid: true }],
+    ['feldkaplan', 'Rudolf Leopold III', ['pistol', 'smg', 'sword', 'armour_std', 'helmet']],
+    ['stoss', 'Ludwig von Jahn', ['flame', 'helmet'], { rapid: true, infil: true }],
+    ['stoss', 'Jens von Bismarck', ['smg', 'frag'], { rapid: true }],
+    ['stoss', 'Lars von Jahn', ['smg', 'frag', 'helmet'], { rapid: true }],
+    ['yeoman', '« Kleine » Hans Plamann', ['pistol', 'instrument']],
+    ['yeoman', 'Hugo Graff von Ense', ['bolt', 'bayonet', 'frag', 'helmet']],
+    ['yeoman', 'Otto Laubach', ['shotgun', 'bayonet', 'helmet', 'medikit']]
+  ], warn: 'Dans le Compendium, le Feldkaplan porte un Pistolet et un Pistolet-mitrailleur (2 mains) : l’outil compte 3 mains de tir et le signale en erreur. Les Équipes de tir ne sont pas précisées : à choisir sur les fiches.' }
+};
+function sample(k) {
+  var s = newState(), d = SAMPLES[k] || SAMPLES.oblique;
+  d.models.forEach(function (r) { var m = newModel(r[0]); m.name = r[1]; m.eq = r[2].slice(); if (r[3]) for (var x in r[3]) m[x] = r[3][x]; s.models.push(m); });
   return s;
 }
+function example() { return sample('oblique'); }
 
 /* Glossaire des mots-clés — livre de règles FR, pp. 52-57. [nom affiché, nature, texte] */
 var KWG = {
@@ -1670,7 +1682,7 @@ function cardList(st) {
 }
 
 var API = {
-  FACTION: FACTION, example: example, CAT: CAT, CAT_ORDER: CAT_ORDER, ITEMS: ITEMS, TYPES: TYPES, TYPE_ORDER: TYPE_ORDER, VARIANTS: VARIANTS, FACTION_RULES: FACTION_RULES,
+  FACTION: FACTION, example: example, sample: sample, SAMPLES: SAMPLES, CAT: CAT, CAT_ORDER: CAT_ORDER, ITEMS: ITEMS, TYPES: TYPES, TYPE_ORDER: TYPE_ORDER, VARIANTS: VARIANTS, FACTION_RULES: FACTION_RULES,
   newModel: newModel, newState: newState, uid: uid,
   MERC_TYPES: MERC_TYPES, isElite: isElite, swornOn: swornOn, hasMamluk: hasMamluk, baseCur: baseCur, KITS: KITS, rapidOn: rapidOn, infilOn: infilOn, machOn: machOn, ftOn: ftOn, strongOn: strongOn, fixedIds: fixedIds, effHands: effHands, costOf: costOf,
   check: check, modelCost: modelCost, baseCost: baseCost, totals: totals, profile: profile, itemTypeText: itemTypeText,
@@ -2727,7 +2739,7 @@ var app = document.getElementById('app');
 var IC_D = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5h12l1-7-3.5 2.5L8 3 4.5 8 1 5.5z" fill="currentColor"/></svg>';
 var IC_G = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>';
 
-var ui = { picker: null, all: false, fx: {}, msg: '', reset: false, example: false };
+var ui = { picker: null, all: false, fx: {}, msg: '', reset: false, example: false, exKey: 'oblique' };
 var st = load();
 
 function load() {
@@ -2836,12 +2848,16 @@ function recruit() {
     '<button type="button" class="btn sm" data-act="free-add">Ajouter</button></div></section>';
 }
 
+function sampleBtns() {
+  return Object.keys(C.SAMPLES).map(function (k) { return '<button type="button" class="btn sm" data-act="sample" data-s="' + k + '" data-fk="sample-' + k + '">' + C.SAMPLES[k].fr + '</button>'; }).join('');
+}
+
 function roster() {
   var banner = ui.example
-    ? '<div class="banner"><span><b>Liste d’exemple.</b> Modifiez-la ou videz la bande pour repartir de zéro.</span><button type="button" class="btn sm" data-act="clear" data-fk="clear">Vider la bande</button></div>'
+    ? '<div class="banner"><span><b>Liste d’exemple officielle (Compendium v1.1).</b> Modifiez-la, chargez l’autre ou videz la bande pour repartir de zéro.' + (C.SAMPLES[ui.exKey] && C.SAMPLES[ui.exKey].warn ? '<br><small>' + C.SAMPLES[ui.exKey].warn + '</small>' : '') + '</span><span class="bacts">' + sampleBtns() + '<button type="button" class="btn sm" data-act="clear" data-fk="clear">Vider la bande</button></span></div>'
     : '';
   if (!st.models.length) {
-    return banner + '<div class="empty"><p>Aucune figurine pour l’instant.</p><p>' + 'Commencez par le Hauptmann : il en faut un (et un seul) dans toute bande.' + '</p></div>';
+    return banner + '<div class="empty"><p>Aucune figurine pour l’instant.</p><p>' + 'Commencez par le Hauptmann : il en faut un (et un seul) dans toute bande.' + '</p><p class="bacts">Ou chargez une liste d’exemple officielle (700 ducats) : ' + sampleBtns() + '</p></div>';
   }
   var cards = '';
   C.TYPE_ORDER.forEach(function (ty) {
@@ -3180,6 +3196,7 @@ app.addEventListener('click', function (e) {
     }); break;
     case 'free-rm': mutate(function () { var id = el.getAttribute('data-fid'); st.free = st.free.filter(function (f) { return f.id !== id; }); }); break;
     case 'clear': mutate(function () { st = C.newState(); ui.picker = null; }); break;
+    case 'sample': { var sk = el.getAttribute('data-s'); mutate(function () { st = C.sample(sk); ui.picker = null; }); ui.example = true; ui.exKey = sk; render(); break; }
     case 'copy-list': copy(C.listText(st), 'out-list', 'Liste'); break;
     case 'camp-open': Camp.open(C, st, art, render, { key: 'stoss-campaign-v1', title: 'Stosstruppen prussiens', file: 'campagne-stosstruppen', saveArt: saveArt, tags: campTags, options: campOpts, setOpt: campSet, fixed: campFixed, pdf: function (v, flags) { return Cards.pdfCampaign(v, C, art, flags); } }); break;
     case 'cards': makeCards(); break;
