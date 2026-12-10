@@ -879,6 +879,7 @@ h3 { margin: 14px 0 6px; font-size: 12px; letter-spacing: 0.14em; text-transform
 .addfree { display: grid; grid-template-columns: minmax(0, 1fr) 76px auto; gap: 6px; margin-top: 8px; }
 
 /* ── Effectif ── */
+.bacts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .banner { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 10px 14px; margin-bottom: 14px; border: 1px dashed var(--rust); color: var(--ink); background: var(--surface); }
 .banner b { color: var(--rust); }
 .empty { padding: 28px 18px; border: 1px dashed var(--line); text-align: center; color: var(--muted); }
@@ -1005,7 +1006,7 @@ reg({ id: 'bolt', fr: 'Fusil à verrou', en: 'Bolt-Action Rifle', cat: 'ranged',
 reg({ id: 'flame', fr: 'Lance-flammes', en: 'Flamethrower', cat: 'ranged', hands: 2, cost: 30, limit: 3, range: '8"', kw: ['–1 DÉ BLESSURE', 'FEU', 'IGNORE ARMURE', 'LANCE-FLAMMES'] });
 reg({ id: 'gl', fr: 'Lance-grenades', en: 'Grenade Launcher', cat: 'ranged', hands: 2, cost: 30, limit: 2, range: '36"', kw: ['EXPLOSION 3"', 'IGNORE COUVERT', 'LOURD', 'SHRAPNEL'] });
 reg({ id: 'hflame', fr: 'Lance-flammes lourd', en: 'Heavy Flamethrower', cat: 'ranged', hands: 2, cost: 55, limit: 2, range: '10"', kw: ['–1 DÉ BLESSURE', 'AUTOMATIQUE 2', 'FEU', 'IGNORE ARMURE', 'LANCE-FLAMMES', 'LOURD'] });
-reg({ id: 'mg', fr: 'Mitrailleuse', en: 'Machine Gun', cat: 'ranged', hands: 2, cost: 40, limit: 1, range: '36"', kw: ['AUTOMATIQUE 3', 'LOURD', 'RECHARGEMENT'] });
+reg({ id: 'mg', fr: 'Mitrailleuse', en: 'Machine Gun', cat: 'ranged', hands: 2, cost: 50, limit: 1, range: '36"', kw: ['AUTOMATIQUE 3', 'LOURD', 'RECHARGEMENT'] });
 reg({ id: 'pistol', fr: 'Pistolet', en: 'Pistol', cat: 'ranged', hands: 1, cost: 6, dual: true, range: '12"/CàC', kw: ['PISTOLET'] });
 reg({ id: 'semi', fr: 'Fusil semi-automatique', en: 'Semi-Automatic Rifle', cat: 'ranged', hands: 2, cost: 15, lug: true, range: '24"', kw: ['ASSAUT'] });
 reg({ id: 'shotgun', fr: 'Arme à chevrotine', en: 'Shotgun', cat: 'ranged', hands: 2, cost: 10, lug: true, combo: true, range: '12"', kw: ['+1 DÉ', 'CHEVROTINE'] });
@@ -1014,7 +1015,7 @@ reg({ id: 'sil_pistol', fr: 'Pistolet silencieux', en: 'Silenced Pistol', cat: '
 reg({ id: 'torment_chain', fr: 'Chaîne de tourmenteur', en: 'Tormentor’s Chain', cat: 'ranged', hands: 1, cost: 3, cur: 'g', limit: 2, range: '10"', kw: ['ASSAUT', 'IGNORE COUVERT', 'IGNORE PORTÉE LONGUE', 'SHRAPNEL'],
   sp: [{ n: 'Entraîné vers l’avant', t: 'Un jet de blessure provoqué par une attaque effectuée avec une chaîne de tourmenteur est toujours une Blessure légère (n’effectuez pas de jet). Si la figurine ciblée possède un socle de 40 mm ou moins, après avoir placé les MARQUEURS SANG, vous pouvez lui faire effectuer un déplacement forcé de jusqu’à 12" en ligne droite, mais vous devez la déplacer de façon qu’elle termine ce déplacement aussi près que possible de la figurine de l’attaquant. Ce déplacement peut amener la figurine à 1" ou moins d’un ennemi, lui faire effectuer un mouvement de repli, escalader, sauter ou sauter en contrebas. La figurine ne peut pas effectuer de charge plongeante.' },
        { n: 'Étreinte mortelle', t: 'Les figurines ennemies ne peuvent pas effectuer de repli si elles se trouvent à 1" ou moins d’une figurine dotée d’une chaîne de tourmenteur.' }] });
-reg({ id: 'smg', fr: 'Pistolet-mitrailleur', en: 'Submachine Gun', cat: 'ranged', hands: 2, cost: 2, cur: 'g', lug: true, combo: true, range: '16"', kw: ['ASSAUT'],
+reg({ id: 'smg', fr: 'Pistolet-mitrailleur', en: 'Submachine Gun', cat: 'ranged', hands: 2, cost: 25, lug: true, combo: true, range: '16"', kw: ['ASSAUT'],
   sp: [{ n: 'Rafales rapides', t: 'Une figurine armée d’un pistolet-mitrailleur peut entreprendre deux ACTIONS de Tir au cours de la même activation, pourvu qu’elle utilise cette arme pour ces deux attaques. Les ACTIONS de Tir peuvent être effectuées l’une après l’autre, ou combinées avec d’autres ACTIONS.' }] });
 
 /* Armes de corps à corps */
@@ -1032,7 +1033,7 @@ reg({ id: 'polearm', fr: 'Arme d’hast', en: 'Polearm', cat: 'melee', hands: 2,
 reg({ id: 'sac_blade', fr: 'Lame sacrificielle', en: 'Sacrificial Blade', cat: 'melee', hands: 1, cost: 23, elite: true, limit: 2, range: 'CàC', kw: ['+2 MODIFICATEUR BLESSURE', 'RISQUÉ'] });
 reg({ id: 'sword', fr: 'Épée/Hache', en: 'Sword/Axe', cat: 'melee', hands: 1, cost: 4, range: 'CàC', kw: ['CRITIQUE'] });
 reg({ id: 'tartarus', fr: 'Griffes du Tartare', en: 'Tartarus Claws', cat: 'melee', hands: 2, cost: 15, commando: true, range: 'CàC', kw: ['CRITIQUE', 'BALAYAGE 2', 'ENCOMBRANT'],
-  sp: [{ n: 'Assaut effroyable (Harrowing Assault)', t: 'Si la cible est mise À terre ou Hors de combat par une attaque au corps à corps avec les Griffes du Tartare, vous pouvez immédiatement déplacer la figurine de 3". Ce déplacement peut l’amener à 1" d’un autre ennemi ; dans ce cas, elle peut effectuer une nouvelle ACTION de Combat. Elle ne peut toutefois pas refaire le déplacement de 3" si la seconde attaque met la cible À terre ou Hors de combat.' }] });
+  sp: [{ n: 'Assaut effroyable (Harrowing Assault)', t: 'Une fois par tour, si une attaque effectuée avec les Griffes du Tartare met une figurine À terre ou Hors de combat, vous pouvez immédiatement déplacer la figurine attaquante de 3" au maximum, sans qu’elle subisse de frappes libres. Ce déplacement peut l’amener à 1" d’une autre figurine ennemie ; dans ce cas, elle peut effectuer une seconde ACTION de Combat la ciblant.' }] });
 reg({ id: 'club', fr: 'Gourdin de tranchée', en: 'Trench Club', cat: 'melee', hands: 1, cost: 3, range: 'CàC', kw: [] });
 reg({ id: 'knife', fr: 'Couteau de tranchée', en: 'Trench Knife', cat: 'melee', hands: 1, cost: 1, range: 'CàC', kw: ['–1 DÉ'] });
 reg({ id: 'torch', fr: 'Torche du saccageur', en: 'Wrecker’s Torch', cat: 'melee', hands: 2, cost: 15, elite: true, combo: true, range: 'CàC', kw: ['PERFORANT', 'BLOCAGE', 'ENCOMBRANT', 'FEU'] });
@@ -1310,7 +1311,7 @@ function profile(st, m) {
   var ab = [];
   switch (m.type) {
     case 'captain':
-      ab.push({ n: 'ACTION Maître des marionnettes (Puppet Master)', t: 'Faites un jet de résolution risqué pour la figurine. En cas d’échec, l’activation du Capitaine prend fin immédiatement. En cas de réussite ou de réussite critique, choisissez 1 figurine (amie ou ennemie) à 12" ou moins du Capitaine et dans sa ligne de vue, autre que lui. Vous pouvez la déplacer de D6" en ligne droite, dans n’importe quelle direction ; ce déplacement peut servir à la placer à 1" d’un ennemi, à effectuer une retraite, à Escalader, Sauter ou Sauter vers le bas. Elle ne peut pas faire de Charge plongeante et ne compte pas comme ayant chargé si elle finit à 1" d’un ennemi.' });
+      ab.push({ n: 'ACTION Maître des marionnettes (Puppet Master)', t: 'Faites un jet de résolution risqué pour la figurine. En cas de réussite ou de réussite critique, choisissez 1 figurine (amie ou ennemie) à 12" ou moins du Capitaine et dans sa ligne de vue, autre que lui. Vous pouvez la déplacer de D6" en ligne droite, dans n’importe quelle direction ; ce déplacement peut servir à la placer à 1" d’un ennemi, à effectuer une retraite, à Escalader, Sauter ou Sauter vers le bas. Elle ne peut pas faire de Charge plongeante et ne compte pas comme ayant chargé si elle finit à 1" d’un ennemi.' });
       break;
     case 'commando':
       if (abyssOn(m)) ab.push({ n: 'Armure abyssale (Abyssal Armour)', t: 'Considère tout terrain partiellement ou totalement fait d’eau (mares, ruisseaux, marais) comme du terrain dégagé. Au contact d’un tel terrain, peut utiliser l’ACTION Disparition (Fade) et compte comme à Couvert si la surface du terrain dépasse un socle de 32 mm.' });
@@ -1488,21 +1489,33 @@ function serialize(st) {
     free: st.free.map(function (f) { return { name: f.name, cost: f.cost }; }) });
 }
 
-/* Liste d’exemple affichée à l’ouverture (clairement signalée dans l’interface) */
-function example() {
-  var s = newState();
-  function add(type, eq, o) { var m = newModel(type); m.eq = eq; if (o) for (var k in o) m[k] = o[k]; s.models.push(m); return m; }
-  add('captain', ['pistol', 'sword', 'armour_std']);
-  add('commando', ['sil_pistol', 'hull_drill', 'gas_gren']);
-  add('anointed', ['great_sword']);
-  add('raider', ['bolt', 'bayonet'], { leg: true, legStat: 'ranged' });
-  add('raider', ['shotgun', 'shield']);
-  add('raider', ['semi', 'bayonet']);
-  add('raider', ['flame']);
-  add('wretched', ['club']);
-  add('wretched', ['club']);
+/* Listes d’exemple officielles du Compendium v1.1 (The Drowning of Innocence, 700 ducats) */
+var SAMPLES = {
+  assaut: { fr: 'Assaut de plage', note: 'Option A du guide de montage', models: [
+    ['captain', 'Hanun le Marée-de-sang', ['smg', 'sac_blade', 'shield', 'armour_reinf', 'helmet', 'brand']],
+    ['chorister', 'Tannin, l’Hymne profond', ['sac_blade', 'sword', 'armour_std', 'helmet']],
+    ['raider', 'Anat la Sordide', ['smg', 'bayonet', 'helmet'], { leg: true, legStat: 'ranged' }],
+    ['raider', 'Keret Dent-de-scie', ['smg', 'bayonet', 'helmet'], { leg: true, legStat: 'ranged' }],
+    ['raider', 'Yaqum le Pervers', ['bolt', 'bayonet', 'helmet']],
+    ['anointed', 'Piaget, Mère de l’effroi', ['mg', 'great_sword', 'helmet']],
+    ['raider', 'Nahash aux Deux langues', ['bolt', 'bayonet', 'helmet']]
+  ] },
+  assassin: { fr: 'Force d’assassinat', note: 'Option B du guide de montage', warn: 'Dans le Compendium, Piaget porte une Épée à deux mains et un Bouclier ; la règle du Combo bouclier ne l’autorise pas, l’outil le signale donc en erreur.', models: [
+    ['captain', 'Hanun le Marée-de-sang', ['pistol', 'torch', 'armour_reinf', 'helmet', 'brand']],
+    ['chorister', 'Tannin, l’Hymne profond', ['sac_blade', 'shield', 'armour_std', 'helmet']],
+    ['raider', 'Anat la Sordide', ['smg', 'sword', 'club', 'helmet'], { leg: true, legStat: 'melee', inf: true }],
+    ['raider', 'Keret Dent-de-scie', ['boarding_axe', 'sword', 'gas_gren', 'helmet'], { leg: true, legStat: 'melee', inf: true }],
+    ['raider', 'Yaqum le Pervers', ['gl', 'knife', 'helmet']],
+    ['anointed', 'Piaget, Mère de l’effroi', ['auto_shotgun', 'great_sword', 'shield', 'helmet'], { inf: true }],
+    ['raider', 'Nahash aux Deux langues', ['semi', 'bayonet', 'helmet']]
+  ] }
+};
+function sample(k) {
+  var s = newState(), d = SAMPLES[k] || SAMPLES.assaut;
+  d.models.forEach(function (r) { var m = newModel(r[0]); m.name = r[1]; m.eq = r[2].slice(); if (r[3]) for (var x in r[3]) m[x] = r[3][x]; s.models.push(m); });
   return s;
 }
+function example() { return sample('assaut'); }
 
 
 /* Glossaire des mots-clés — livre de règles FR, pp. 52-57. [nom affiché, nature, texte] */
@@ -1639,7 +1652,7 @@ function cardList(st) {
 }
 
 var API = {
-  example: example, CAT: CAT, CAT_ORDER: CAT_ORDER, ITEMS: ITEMS, TYPES: TYPES, TYPE_ORDER: TYPE_ORDER, VARIANTS: VARIANTS, FACTION_RULES: FACTION_RULES,
+  example: example, sample: sample, SAMPLES: SAMPLES, CAT: CAT, CAT_ORDER: CAT_ORDER, ITEMS: ITEMS, TYPES: TYPES, TYPE_ORDER: TYPE_ORDER, VARIANTS: VARIANTS, FACTION_RULES: FACTION_RULES,
   INFERNAL_BOMB: INFERNAL_BOMB, newModel: newModel, newState: newState, uid: uid,
   isElite: isElite, chorusOn: chorusOn, legOn: legOn, abyssOn: abyssOn, infOn: infOn, hasReinforced: hasReinforced,
   check: check, modelCost: modelCost, baseCost: baseCost, totals: totals, profile: profile, itemTypeText: itemTypeText,
@@ -2694,7 +2707,7 @@ var app = document.getElementById('app');
 var IC_D = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5h12l1-7-3.5 2.5L8 3 4.5 8 1 5.5z" fill="currentColor"/></svg>';
 var IC_G = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>';
 
-var ui = { picker: null, all: false, fx: {}, msg: '', reset: false, example: false };
+var ui = { picker: null, all: false, fx: {}, msg: '', reset: false, example: false, exKey: 'assaut' };
 var st = load();
 
 function load() {
@@ -2797,12 +2810,16 @@ function recruit() {
     '<button type="button" class="btn sm" data-act="free-add">Ajouter</button></div></section>';
 }
 
+function sampleBtns() {
+  return Object.keys(C.SAMPLES).map(function (k) { return '<button type="button" class="btn sm" data-act="sample" data-s="' + k + '" data-fk="sample-' + k + '">' + C.SAMPLES[k].fr + '</button>'; }).join('');
+}
+
 function roster() {
   var banner = ui.example
-    ? '<div class="banner"><span><b>Liste d’exemple.</b> Modifiez-la ou videz la bande pour repartir de zéro.</span><button type="button" class="btn sm" data-act="clear" data-fk="clear">Vider la bande</button></div>'
+    ? '<div class="banner"><span><b>Liste d’exemple officielle (Compendium v1.1).</b> Modifiez-la, chargez l’autre ou videz la bande pour repartir de zéro.' + (C.SAMPLES[ui.exKey] && C.SAMPLES[ui.exKey].warn ? '<br><small>' + C.SAMPLES[ui.exKey].warn + '</small>' : '') + '</span><span class="bacts">' + sampleBtns() + '<button type="button" class="btn sm" data-act="clear" data-fk="clear">Vider la bande</button></span></div>'
     : '';
   if (!st.models.length) {
-    return banner + '<div class="empty"><p>Aucune figurine pour l’instant.</p><p>' + (VR[st.variant].lim.captain[1] ? 'Commencez par le Capitaine hérétique.' : 'Commencez par un Choriste noyé : il en faut un avec le Chœur du Léviathan.') + '</p></div>';
+    return banner + '<div class="empty"><p>Aucune figurine pour l’instant.</p><p>' + (VR[st.variant].lim.captain[1] ? 'Commencez par le Capitaine hérétique.' : 'Commencez par un Choriste noyé : il en faut un avec le Chœur du Léviathan.') + '</p><p class="bacts">Ou chargez une liste d’exemple officielle (700 ducats, bande standard) : ' + sampleBtns() + '</p></div>';
   }
   var cards = '';
   C.TYPE_ORDER.forEach(function (ty) {
@@ -3165,6 +3182,7 @@ app.addEventListener('click', function (e) {
       st.free.push({ id: C.uid(), name: n.value.trim().slice(0, 40), cost: Math.max(0, Math.round(+c.value) || 0) });
     }); break;
     case 'free-rm': mutate(function () { var id = el.getAttribute('data-fid'); st.free = st.free.filter(function (f) { return f.id !== id; }); }); break;
+    case 'sample': { var sk = el.getAttribute('data-s'); mutate(function () { st = C.sample(sk); ui.picker = null; }); ui.example = true; ui.exKey = sk; render(); break; }
     case 'clear': mutate(function () { st = C.newState(); ui.picker = null; }); break;
     case 'copy-list': copy(C.listText(st), 'out-list', 'Liste'); break;
     case 'cards': makeCards(); break;
