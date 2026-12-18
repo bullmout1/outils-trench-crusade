@@ -1417,7 +1417,6 @@ function check(st, m, it, skip) {
   function no(r) { return { ok: false, reason: r }; }
   if (TYPES[t].merc && !(TYPES[t].buys === 'melee' && it.cat === 'melee')) return no('Mercenaire : équipement fixe (Battlekit), aucun autre objet');
 
-  if ((t === 'wretched' || t === 'seahag') && it.id === 'club') return no('Gourdin de tranchée non disponible pour ce type de figurine');
   if (t === 'seahag' && (it.cat === 'ranged' || it.cat === 'grenade')) return no('La Sorcière des mers n’a ni arme de tir ni grenades');
   if (t === 'commando') {
     if (it.cat === 'ranged' && it.id !== 'sil_pistol' && it.id !== 'torment_chain') return no('Commando : pistolets silencieux et chaîne de tourmenteur uniquement');
