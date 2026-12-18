@@ -158,7 +158,7 @@ function startFrom(src) {
   };
   src.models.forEach(function (m) {
     var c = JSON.parse(JSON.stringify(m));
-    c.xp = 0; c.scars = 0; c.inj = ''; c.sk = ''; c.ooc = false; c.fld = true; c.promo = false; c.extra = []; c.scarDone = false;
+    c.xp = 0; c.scars = 0; c.inj = ''; c.sk = ''; c.ooc = false; c.fld = true; c.promo = false; c.pf = 0; c.extra = []; c.scarDone = false;
     cs.models.push(c);
   });
   log('Campagne lancée avec ' + cs.models.length + ' figurines (liste d’engagement).');
@@ -176,7 +176,7 @@ function sanitizeCs(o) {
     for (var k in m) if (k !== 'id') n[k] = m[k];
     n.eq = (Array.isArray(m.eq) ? m.eq : []).filter(function (id) { return C.ITEMS[id]; });
     n.extra = (Array.isArray(m.extra) ? m.extra : []).map(function (k2) { return { u: uid(), name: String(k2.name || '').slice(0, 40), cost: +k2.cost || 0, cur: k2.cur === 'g' ? 'g' : 'd' }; });
-    n.xp = Math.min(XPPAT.length, num(m.xp, 0, 99, 0)); n.scars = num(m.scars, 0, 3, 0); n.fld = m.fld !== false; n.ooc = !!m.ooc; n.promo = !!m.promo; n.scarDone = !!m.scarDone;
+    n.xp = Math.min(XPPAT.length, num(m.xp, 0, 99, 0)); n.scars = num(m.scars, 0, 3, 0); n.fld = m.fld !== false; n.ooc = !!m.ooc; n.promo = !!m.promo; n.pf = num(m.pf, 0, 5, 0); n.scarDone = !!m.scarDone;
     n.inj = String(m.inj || '').slice(0, 200); n.sk = String(m.sk || '').slice(0, 300); n.name = String(m.name || '').slice(0, 40);
     out.models.push(n);
   });
@@ -310,7 +310,7 @@ function card(m) {
     '<span class="cp-en">' + esc(t.fr) + (el ? ' · ÉLITE' : '') + (opt.tags ? opt.tags(m).map(function (x) { return ' · ' + esc(x); }).join('') : '') + '</span></div>' +
     '<div class="cp-ctools">' + money(c.d, 'd') + (c.g ? money(c.g, 'g') : '') + '</div></div>' +
     '<div class="cp-cb"><div class="cp-line"><label class="cp-opt"><input type="checkbox" data-a="fld" data-mid="' + m.id + '"' + (m.fld ? ' checked' : '') + '><span>Au front</span></label>' +
-    (C.isElite(view(), m) ? '' : '<label class="cp-opt"><input type="checkbox" data-a="promo" data-mid="' + m.id + '"' + (m.promo ? ' checked' : '') + '><span>Promu ÉLITE</span></label>') + '</div>' +
+    (C.isElite(view(), m) ? '' : (m.pf ? '<span class="cp-dim">Dés de promotion ratés : ' + m.pf + '/5</span>' : '') + '<label class="cp-opt"><input type="checkbox" data-a="promo" data-mid="' + m.id + '"' + (m.promo ? ' checked' : '') + '><span>Promu ÉLITE</span></label>') + '</div>' +
     optionsHtml(m) + '<div class="cp-line"><span class="cp-lab">XP</span>' + xpTrack(m) + '<span class="cp-dim">' + m.xp + ' · ' + circlesOn(m) + ' avancement' + (circlesOn(m) > 1 ? 's' : '') + '</span></div>' +
     '<div class="cp-line"><span class="cp-lab">Cicatrices</span><span class="cp-scars">' + scars + '</span></div>' +
     '<ul class="cp-kits">' + (eqs || '<li class="cp-none">Aucun équipement.</li>') + '</ul>' +
@@ -405,11 +405,22 @@ function apres() {
   var xpRows = sorted(cs.models).filter(isE).map(function (m) {
     return '<li class="cp-xpl"><span>' + esc(mLabel(m)) + '</span>' + xpTrack(m) + '</li>';
   }).join('');
-  var s2 = '<p class="cp-hint">Ajoute l’expérience gagnée. Chaque cercle atteint donne un jet d’Avancement (à faire sur la fiche).</p>' + (xpRows ? '<ul class="cp-xpls">' + xpRows + '</ul>' : '<p class="cp-none">Aucune figurine ÉLITE.</p>');
+  var eliteN = sorted(cs.models).filter(isE).length;
+  var troopRows = sorted(cs.models).filter(function (m) { return !isE(m) && (C.TYPES[m.type].kw || []).indexOf('NON PROMOUVABLE') < 0; }).map(function (m) {
+    var pf = m.pf || 0;
+    return '<li class="cp-xpl"><span>' + esc(mLabel(m)) + '</span><span class="cp-dim">dés ratés : <b>' + pf + '/5</b>' + (pf >= 5 ? ' · le prochain dé est un 6 automatique' : '') + '</span>' +
+      '<span class="cp-row"><button type="button" class="btn sm" data-a="pfadd" data-mid="' + m.id + '"' + (pf >= 5 ? ' disabled' : '') + '>+ dé raté</button>' +
+      '<button type="button" class="btn sm" data-a="pfsub" data-mid="' + m.id + '"' + (pf ? '' : ' disabled') + ' aria-label="Retirer un dé raté">−</button>' +
+      '<button type="button" class="btn sm' + (pf >= 5 ? ' pri' : '') + '" data-a="pfpromo" data-mid="' + m.id + '">Promu (6)</button></span></li>';
+  }).join('');
+  var s2 = '<p class="cp-hint">Promotions : réserve de 1D6, plus 1D6 par Haut fait glorieux accompli par la bande. Répartis les dés entre les Troupes (pas de 3e dé sur une figurine avant que toutes en aient 2, etc.), puis lance-les un par un : au premier 6, la figurine est promue ÉLITE. À chaque dé raté, note-le ici ; quand une figurine a 5 dés ratés, son prochain dé compte comme un 6.' +
+    (eliteN >= 6 ? ' <b>Tu as déjà ' + eliteN + ' ÉLITE : ignore les promotions (maximum 6).</b>' : '') + '</p>' +
+    (troopRows ? '<ul class="cp-xpls">' + troopRows + '</ul>' : '<p class="cp-none">Aucune Troupe à promouvoir.</p>') +
+    '<p class="cp-hint">Puis ajoute l’expérience gagnée. Chaque cercle atteint donne un jet d’Avancement (à faire sur la fiche).</p>' + (xpRows ? '<ul class="cp-xpls">' + xpRows + '</ul>' : '<p class="cp-none">Aucune figurine ÉLITE.</p>');
 
   var tot = rosterTotal(), budget = Math.max(0, G[0] - tot);
   var s3 = lock ? '<p class="cp-warn">Renforts appelés. Budget restant : <b>' + cs.reinf + '</b> ducats. Recrute depuis l’onglet Effectif. Les ducats non dépensés sont perdus.</p><div class="cp-row"><button type="button" class="btn" data-a="reinf-cancel">Annuler les renforts</button></div>' :
-    '<p class="cp-hint">Option si tes pertes sont lourdes. L’arsenal est vidé, le coffre tombe à 0, et tu recrutes avec la différence entre le seuil de la prochaine partie et la valeur de ta bande (<b>' + G[0] + ' − ' + tot + ' = ' + budget + '</b> ducats). Pas d’exploration ni d’intendance.</p>' +
+    '<p class="cp-hint">Option si tes pertes sont lourdes. L’arsenal est vidé, le coffre tombe à 0, et tu recrutes avec la différence entre le seuil de la prochaine partie et la valeur de ta bande (<b>' + G[0] + ' − ' + tot + ' = ' + budget + '</b> ducats). Pas d’exploration (tu passes directement à l’intendance).</p>' +
     '<div class="cp-row"><button type="button" class="btn danger" data-a="reinf">' + (ui.confirm === 'reinf' ? 'Confirmer : vider arsenal et coffre' : 'Appeler des renforts') + '</button></div>';
 
   var s4 = lock ? '<p class="cp-none">Impossible pendant les renforts.</p>' :
@@ -417,8 +428,8 @@ function apres() {
     '<div class="cp-custom"><input id="ex-roll" type="number" min="0" placeholder="Jet d’exploration" aria-label="Jet d’exploration" data-a="drf" data-k="roll" value="' + esc(ui.drf.roll || '') + '"><button type="button" class="btn sm" data-a="loot">Ajouter le butin</button>' +
     '<input id="ex-deeds" type="number" min="0" placeholder="Exploits (gloire)" aria-label="Points de gloire gagnés" data-a="drf" data-k="deeds" value="' + esc(ui.drf.deeds || '') + '"><button type="button" class="btn sm" data-a="deeds">Ajouter la gloire</button></div>';
 
-  var s5 = lock ? '<p class="cp-none">Impossible pendant les renforts.</p>' :
-    '<p class="cp-hint">Dans l’onglet Effectif : recruter, acheter pour une figurine, remettre à l’arsenal. Dans l’onglet Arsenal : vendre, attribuer, acheter. Retraite possible avec 2 cicatrices.</p>' +
+  var s5 = lock ? '<p class="cp-hint">Après les renforts, tu passes directement à l’intendance. L’arsenal et le coffre sont vides : recrute et équipe dans l’onglet Effectif.</p><div class="cp-row"><button type="button" class="btn" data-a="tab" data-t="eff">Aller à l’effectif</button></div>' :
+    '<p class="cp-hint">Dans l’onglet Effectif : recruter, acheter pour une figurine (capacités, mots-clés et améliorations achetés sont permanents), remettre à l’arsenal. Dans l’onglet Arsenal : vendre, attribuer, acheter. Retraite possible avec 2 cicatrices.</p>' +
     '<div class="cp-row"><button type="button" class="btn" data-a="tab" data-t="eff">Aller à l’effectif</button><button type="button" class="btn" data-a="tab" data-t="ars">Aller à l’arsenal</button></div>';
 
   var G0 = game();
@@ -535,6 +546,9 @@ function onClick(e) {
   var a = el.getAttribute('data-a'), mid = el.getAttribute('data-mid'), m = mid ? mById(mid) : null;
   switch (a) {
     case 'close': close(); break;
+    case 'pfadd': if (m) mutate(function () { if ((m.pf || 0) < 5) { m.pf = (m.pf || 0) + 1; log('Promotion : dé raté pour ' + mLabel(m) + ' (' + m.pf + '/5)'); } }); break;
+    case 'pfsub': if (m) mutate(function () { if ((m.pf || 0) > 0) m.pf = m.pf - 1; }); break;
+    case 'pfpromo': if (m) mutate(function () { m.promo = true; m.pf = 0; log('Promotion : ' + mLabel(m) + ' est promu ÉLITE'); }); break;
     case 'tab': ui.tab = el.getAttribute('data-t'); ui.buy = null; ui.confirm = ''; render(); window.scrollTo(0, 0); break;
     case 'start': startFrom(opt.list); persist(); render(); break;
     case 'resume': cs = loadSaved(); render(); break;
@@ -577,7 +591,7 @@ function onClick(e) {
     case 'hire': mutate(function () {
       var ty = el.getAttribute('data-t'), lim = C.VARIANTS[cs.variant].lim[ty], n = cs.models.filter(function (x) { return x.type === ty; }).length, cost = C.baseCost(view(), { type: ty });
       var hc = hireCur(ty); if (n >= lim[1] || !canPay(cost, hc)) return;
-      var nm = C.newModel(ty); nm.xp = 0; nm.scars = 0; nm.inj = ''; nm.sk = ''; nm.ooc = false; nm.fld = true; nm.promo = false; nm.extra = []; nm.scarDone = false;
+      var nm = C.newModel(ty); nm.xp = 0; nm.scars = 0; nm.inj = ''; nm.sk = ''; nm.ooc = false; nm.fld = true; nm.promo = false; nm.pf = 0; nm.extra = []; nm.scarDone = false;
       cs.models.push(nm); pay(cost, hc, 'Recrue : ' + C.TYPES[ty].fr);
     }); break;
     case 'drop': if (m && armed(el.getAttribute('data-k') + m.id)) mutate(function () { dropModel(m, el.getAttribute('data-k')); }); break;
@@ -634,7 +648,7 @@ function onChange(e) {
     case 'glo': mutate(function () { var v = num(el.value, -999, 999, cs.glo); log('Gloire : ' + cs.glo + ' → ' + v + ' (saisie)'); cs.glo = v; }); break;
     case 'game': mutate(function () { cs.game = num(el.value, 1, GAMES.length, cs.game); }); break;
     case 'fld': if (m) mutate(function () { m.fld = el.checked; }); break;
-    case 'promo': if (m) mutate(function () { m.promo = el.checked; }); break;
+    case 'promo': if (m) mutate(function () { m.promo = el.checked; if (el.checked) m.pf = 0; }); break;
     case 'gm': mutate(function () { var k = el.getAttribute('data-k'); cs.draft[k] = el.value; }); break;
     case 'drf': ui.drf[el.getAttribute('data-k')] = el.value; break;
     case 'pdfband': ui.pdfBand = el.checked; break;
@@ -751,7 +765,6 @@ function close() {
 
 root.Camp = { open: open, GAMES: GAMES, _state: function () { return cs; }, _sanitize: sanitizeCs };
 })(window);
-
 </script>
 </head><body>
 <title>Raiders hérétiques navals</title>
@@ -1737,8 +1750,10 @@ var KWG = {
   '+/–DÉ BLESSURE': ['+/–DÉ BLESSURE', 'Effet', 'Des dés qui s’ajoutent aux jets de blessure. Si le mot-clé s’applique à une arme, les dés s’ajoutent uniquement aux jets de blessure des attaques portées avec elle.'],
   '+/–MODIFICATEUR BLESSURE': ['+/–MODIFICATEUR BLESSURE', 'Effet', 'Des modificateurs qui s’appliquent au résultat d’un jet de blessure. Si le mot-clé s’applique à une arme, le modificateur s’ajoute uniquement aux jets de blessure des attaques portées avec elle.'],
   'ACTION': ['ACTION', 'Trait', 'Une activité qu’une figurine peut accomplir lors de son activation. Les ACTIONS standards comprennent le Déplacement, la Course, le Tir et le Combat.'],
-  'MERCENAIRE': ['MERCENAIRE', 'Trait', 'Cette figurine est un mercenaire, recruté avec des points de gloire ✳. Elle ne profite pas des règles de bande qui visent les « figurines d’une bande [Faction] », mais compte comme amie pour les autres règles de sa bande.'],
-  'INNÉ': ['INNÉ', 'Trait', 'Cet équipement fait partie intégrante de la figurine : il ne peut être ni retiré, ni vendu, ni échangé.'],
+  'MERCENAIRE': ['MERCENAIRE', 'Effet', 'Cette figurine est un mercenaire et peut être recrutée par plusieurs factions. Les mercenaires ne profitent pas des règles de bande qui visent les « figurines d’une bande [Faction] » (par exemple l’Attaque concentrée de la Nouvelle-Antioche), y compris les règles spéciales de variante de bande. Ils comptent comme amis pour les autres règles de leur bande, sauf indication contraire. En campagne, cela inclut le seuil et la force de la bande, les Hauts faits glorieux, la table de traumatisme s’ils sont ÉLITE et mis Hors de combat, la promotion et l’expérience.'],
+  'INNÉ': ['INNÉ', 'Effet', 'Un équipement doté de ce mot-clé ne peut pas être retiré de la figurine qui le porte, ni perdu au cours de la campagne, quelle qu’en soit la raison.'],
+  'POTENTIEL LIMITÉ': ['POTENTIEL LIMITÉ', 'Effet', 'Une figurine dotée de ce mot-clé ne peut pas avoir plus de 7 points d’expérience en campagne.'],
+  'NON PROMOUVABLE': ['NON PROMOUVABLE', 'Effet', 'Une figurine dotée de ce mot-clé ne peut pas être promue au statut ÉLITE.'],
   'ARTIFICIEL': ['ARTIFICIEL', 'Trait', 'Cette figurine n’est pas d’origine biologique, mais a été construite à partir d’éléments non organiques.'],
   'ASSAUT': ['ASSAUT', 'Effet', 'Les attaques de tir effectuées avec cette arme n’empêchent pas la figurine d’effectuer une ACTION de Charge ou de Combat lors d’une même activation.'],
   'AUTOMATIQUE': ['AUTOMATIQUE (X)', 'Effet', 'Quand vous déclarez une ACTION de Tir avec une arme dotée de ce mot-clé, vous pouvez effectuer X attaques de tir, l’une après l’autre. Elles peuvent cibler différentes figurines ennemies, pourvu qu’elles se trouvent toutes à 6" ou moins les unes des autres et respectent les critères d’éligibilité standards. Résolvez chaque attaque séparément, en répétant les étapes 2 à 6 de la séquence d’attaque de tir. Tout MARQUEUR SANG ou MARQUEUR BÉNÉDICTION dépensé n’affecte que le jet de blessure de l’attaque lors de laquelle on le dépense.'],
@@ -1778,10 +1793,10 @@ var KWG = {
   'MORTEL': ['MORTEL', 'Effet', 'Lorsque vous faites un jet de blessure pour une attaque effectuée avec une arme dotée de ce mot-clé, lancez 3d6 et additionnez-les. Les +DÉS BLESSURE ou –DÉS BLESSURE s’appliquent normalement, sauf que vous conservez les trois plus hauts résultats ou les trois plus bas.'],
   'MUNITIONS': ['MUNITIONS (MOT-CLÉ)', 'Effet', 'Si une figurine possède un équipement avec ce mot-clé, elle peut l’utiliser lors de la prochaine partie à laquelle elle participe. Quand la figurine est déployée, vous devez préciser quelle arme va être dotée de ces MUNITIONS. L’arme gagne le [MOT-CLÉ] jusqu’à la fin de la partie. Vous ne pouvez pas utiliser de MUNITIONS avec les armes ayant déjà les mots-clés EXPLOSION, FEU, GAZ ou SHRAPNEL. Une arme ne peut avoir deux types de MUNITIONS en même temps.'],
   'NOUVELLE-ANTIOCHE': ['NOUVELLE-ANTIOCHE', 'Trait', 'Cette figurine appartient à la Principauté de la Nouvelle-Antioche.'],
-  'PÈLERIN': ['PÈLERIN', 'Trait', 'Cette figurine appartient aux Pèlerins des tranchées.'],
+  'PÈLERIN': ['PÈLERIN', 'Trait', 'Cette figurine appartient à la faction des Pèlerins des tranchées. Quand une figurine non ÉLITE dotée de ce mot-clé effectue une ACTION de Course, elle doit finir son mouvement le plus près possible d’un ennemi qu’elle voyait au début du mouvement, par le chemin le plus court qui la mène directement vers un ennemi. Escalader, Sauter, Sauter vers le bas ou traverser un terrain dangereux est facultatif, tant que l’itinéraire utilisé pour contourner les obstacles est le plus court possible. Comme d’habitude, elle ne peut pas finir à 1" ou moins d’un ennemi. Si aucun ennemi n’est visible, elle se déplace normalement. D’après l’aperçu des règles 1.1, un Châtieur dans la bande annulerait cet effet : à confirmer dans le Compendium.'],
   'PERFORANT': ['PERFORANT', 'Effet', 'Une arme avec ce mot-clé réduit de 1 (jusqu’à un minimum de 0) le –MODIFICATEUR BLESSURE total que sa cible obtient de son armure et/ou de ses boucliers. Par exemple, face à une cible avec une armure standard et un bouclier de tranchée, le –MODIFICATEUR BLESSURE passerait de –2 à –1.'],
   'PEUR': ['PEUR', 'Effet', 'Ajoutez –1 DÉ à une attaque au corps à corps qui prend pour cible cette figurine. Les figurines qui provoquent la PEUR y sont immunisées.'],
-  'PISTOLET': ['PISTOLET', 'Effet', 'Un pistolet peut servir d’arme de corps à corps ou d’arme de tir, et de ces deux façons au cours d’une même activation. En tant qu’arme de tir, il utilise la portée indiquée dans son profil et la caractéristique de tir de la figurine attaquante. En tant qu’arme de corps à corps, il utilise, au choix, la caractéristique de tir ou de corps à corps de l’attaquant, et il peut aussi servir d’arme secondaire.'],
+  'PISTOLET': ['PISTOLET', 'Effet', 'Au lieu d’effectuer une attaque de corps à corps dans le cadre d’une ACTION de Combat, ou quand elle fait une frappe gratuite, une arme dotée de ce mot-clé peut servir à faire une seule attaque de tir contre une cible à 1" ou moins.'],
   'RECHARGEMENT': ['RECHARGEMENT', 'Effet', 'L’activation d’une figurine qui effectue une attaque avec une arme dotée de ce mot-clé se termine dès que l’ACTION qui a permis cette attaque s’achève.'],
   'RÉGÉNÉRATION': ['RÉGÉNÉRATION (X)', 'Effet', 'Lorsque vous activez une figurine avec ce mot-clé, vous pouvez lui retirer X MARQUEURS SANG avant d’effectuer ses ACTIONS.'],
   'RÉSISTANT': ['RÉSISTANT', 'Effet', 'L’effet IGNORE ARMURE n’affecte pas les –DÉS BLESSURE et –MODIFICATEURS BLESSURE d’un équipement avec ce mot-clé. IGNORE ARMURE affecte normalement tout autre équipement de la figurine prise pour cible.'],
