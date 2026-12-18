@@ -25,7 +25,13 @@ function money(n, cur) { return '<span class="cp-cost' + (cur === 'g' ? ' g' : '
 function game() { return GAMES[Math.min(Math.max(cs.game, 1), GAMES.length) - 1]; }
 function nextGame() { return GAMES[Math.min(Math.max(cs.game + 1, 1), GAMES.length) - 1]; }
 
-function view() { return { variant: cs.variant, budget: 99999, glory: 99, models: cs.models, free: [], campaign: true, camp: cs.camp || {} }; }
+function arsenalNames() {
+  var cnt = {}, order = [];
+  cs.arsenal.forEach(function (a) { var n = itemOf(a).fr; if (!cnt[n]) { cnt[n] = 0; order.push(n); } cnt[n]++; });
+  return order.map(function (n) { return cnt[n] > 1 ? n + ' ×' + cnt[n] : n; });
+}
+function view() { return { variant: cs.variant, budget: 99999, glory: 99, models: cs.models, free: [], campaign: true, camp: cs.camp || {},
+  cstate: { duc: cs.duc, glo: cs.glo, game: cs.game, games: cs.games, arsenal: arsenalNames() } }; }
 function mById(id) { return cs.models.filter(function (m) { return m.id === id; })[0]; }
 function aById(u) { return cs.arsenal.filter(function (a) { return a.u === u; })[0]; }
 function itemOf(k) {
@@ -2805,7 +2811,7 @@ function writeBox(ctx, x, y, w, h, title, sub, lines) {
 var GAMES = [[700, 10], [800, 11], [900, 12], [1000, 13], [1100, 14], [1200, 15], [1300, 16], [1400, 17], [1500, 18], [1600, 19], [1700, 20], [1800, 22]];
 function rosterPage(st, C, info) {
   var a = newCanvas(PW, PH), cv = a[0], ctx = a[1], m = 12, r = PW - 12, inner = r - m;
-  var camp = st.camp || {}, V = C.VARIANTS[st.variant];
+  var camp = st.camp || {}, V = C.VARIANTS[st.variant], cst = st.cstate || null;
   ctx.textAlign = 'center'; ctx.fillStyle = RED; ctx.font = F('400', 13, HEAD); ctx.fillText('FEUILLE DE BANDE', PW / 2, 25);
   ctx.fillStyle = GREY; ctx.font = F('800', 2.9); ctx.fillText(spaced('Trench Crusade · campagne'), PW / 2, 31.2);
   ctx.textAlign = 'left'; hline(ctx, m, r, 35, RED, 0.5);
@@ -2833,30 +2839,49 @@ function rosterPage(st, C, info) {
     if (i % 2 === 0) { ctx.fillStyle = PALE2; ctx.fillRect(m, y, inner, rh); }
     ctx.fillStyle = GREY; ctx.font = F('700', 3.3); ctx.fillText(String(i + 1), X.g, y + 4.2);
     ctx.fillStyle = INK; ctx.font = F('700', 3.4); ctx.fillText(String(g[0]), X.s, y + 4.2); ctx.fillText(String(g[1]), X.e, y + 4.2);
+    var pg = cst && (cst.games || []).filter(function (q) { return q.n === i + 1; })[0];
+    if (pg) {
+      ctx.fillStyle = INK; ctx.font = F('600', 3.3);
+      ctx.fillText(fit(ctx, pg.scen || '', X.res - X.n - 4, F('600', 3.3)), X.n, y + 4.2);
+      ctx.fillText(pg.res === 'V' ? 'Victoire' : pg.res === 'D' ? 'Défaite' : pg.res === 'N' ? 'Nul' : '', X.res, y + 4.2);
+      ctx.fillText(String(pg.vp), X.pv, y + 4.2);
+    }
     y += rh;
   });
   ctx.fillStyle = PALE; ctx.fillRect(m, y, inner, 6.4);
   lab(ctx, 'Total des points de victoire de campagne', X.pv - 3, y + 4.4, 2.6, GREY, 'right');
+  if (cst) { ctx.fillStyle = INK; ctx.font = F('800', 3.6); ctx.fillText(String((cst.games || []).reduce(function (t, q) { return t + (+q.vp || 0); }, 0)), X.pv, y + 4.4); }
   y += 6.4;
 
   var lx = m, lw = 90, rx = m + 98, top = y + 10;
   lab(ctx, 'Coffre', lx, top, 2.8, RED);
-  function coffre(yy, icon, a1, a2) {
+  function coffre(yy, icon, a1, a2, v2) {
     (icon === 'g' ? gem : coin)(ctx, lx + 2.2, yy - 1.1, 1.9);
     lab(ctx, a1, lx + 6, yy, 2.5);
     hline(ctx, lx + 6 + a1.length * 2.0 + 3, lx + 44, yy + 1, LINE, 0.3);
     lab(ctx, a2, lx + 48, yy, 2.5);
     hline(ctx, lx + 48 + a2.length * 2.0 + 3, lx + lw, yy + 1, LINE, 0.3);
+    if (v2 != null) { ctx.fillStyle = INK; ctx.font = F('800', 3.6); ctx.fillText(String(v2), lx + 48 + a2.length * 2.0 + 4.5, yy + 0.4); }
   }
-  coffre(top + 8, 'd', 'Total :', 'Non dépensés :');
-  coffre(top + 16, 'g', 'Total :', 'Non dépensée :');
+  coffre(top + 8, 'd', 'Total :', 'Non dépensés :', cst ? cst.duc : null);
+  coffre(top + 16, 'g', 'Total :', 'Non dépensée :', cst ? cst.glo : null);
   var hy = top + 25;
   lab(ctx, 'Héraldique', lx, hy, 2.8, RED);
   ctx.strokeStyle = GREY; ctx.lineWidth = 0.3; ctx.strokeRect(lx, hy + 2.5, lw, 40);
   ctx.strokeStyle = LINE; ctx.lineWidth = 0.2; ctx.strokeRect(lx + 1.4, hy + 3.9, lw - 2.8, 37.2);
   var ay = hy + 51;
   lab(ctx, 'Arsenal', lx, ay, 2.8, RED);
-  for (var ly = ay + 7; ly < PH - 12; ly += 7) hline(ctx, lx, lx + lw, ly, LINE, 0.25);
+  var arsL = [];
+  if (cst && cst.arsenal && cst.arsenal.length) {
+    var words = cst.arsenal.join(' · ').split(' '), cur = '';
+    ctx.font = F('600', 3.2);
+    words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > lw - 1 && cur) { arsL.push(cur); cur = w; } else cur = t; });
+    if (cur) arsL.push(cur);
+  }
+  for (var ly = ay + 7, li = 0; ly < PH - 12; ly += 7, li++) {
+    hline(ctx, lx, lx + lw, ly, LINE, 0.25);
+    if (arsL[li]) { ctx.fillStyle = INK; ctx.font = F('600', 3.2); ctx.fillText(arsL[li], lx + 0.5, ly - 1.4); }
+  }
 
   lab(ctx, 'Histoire de la bande et notes d’exploration', rx, top, 2.8, RED);
   for (var ny = top + 7; ny < PH - 12; ny += 7) hline(ctx, rx, r, ny, LINE, 0.25);
