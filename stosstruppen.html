@@ -225,6 +225,7 @@ var XPPAT = 'scscsscsscssscsssc';
 var TABS = [['eff', 'Effectif'], ['ars', 'Arsenal'], ['apr', 'Après-partie'], ['sta', 'État de campagne'], ['log', 'Journal']];
 
 var C = null, opt = {}, art = {}, cs = null, onClose = null, host = null, appEl = null;
+var hist = [], redoSt = [];
 var ui = { tab: 'eff', buy: null, all: true, free: false, optFree: false, drf: {}, pdfBand: true, confirm: '', rolls: {}, msg: '', step: {}, rmo: {} };
 
 /* ───────────── Utilitaires ───────────── */
@@ -435,7 +436,9 @@ function draw() {
 }
 function header() {
   return '<header class="cp-top"><div><h1>' + esc(opt.title) + '</h1><p class="cp-sub">Suivi de campagne · Trench Crusade</p></div>' +
-    '<div class="cp-topbtn"><button type="button" class="btn" data-a="close" data-fk="close">← Retour à la liste</button></div></header>';
+    '<div class="cp-topbtn">' + (cs ? '<button type="button" class="btn" data-a="undo" data-fk="undo" title="Annuler la dernière action"' + (hist.length ? '' : ' disabled') + '>↶ Annuler</button>' +
+      '<button type="button" class="btn" data-a="redo" data-fk="redo" title="Rétablir"' + (redoSt.length ? '' : ' disabled') + '>↷ Rétablir</button>' : '') +
+    '<button type="button" class="btn" data-a="close" data-fk="close">← Retour à la liste</button></div></header>';
 }
 function tabs() {
   return '<nav class="cp-tabs" role="tablist">' + TABS.map(function (t) {
@@ -751,7 +754,7 @@ function loadFile() {
     r.onload = function () {
       var s = null; try { s = sanitizeCs(JSON.parse(r.result)); } catch (e) { s = null; }
       if (!s) { say('Fichier illisible : choisis un fichier de campagne enregistré depuis cet outil.'); return; }
-      cs = s; persist(); ui.tab = 'eff'; render(); say('Campagne chargée : ' + f.name);
+      hist = []; redoSt = []; cs = s; persist(); ui.tab = 'eff'; render(); say('Campagne chargée : ' + f.name);
     };
     r.readAsText(f);
   });
@@ -759,7 +762,21 @@ function loadFile() {
 }
 
 /* ───────────── Événements ───────────── */
-function mutate(fn) { ui.confirm = ''; ui.msg = ''; fn(); persist(); render(); }
+function mutate(fn) {
+  ui.confirm = ''; ui.msg = '';
+  var before = cs ? JSON.stringify(cs) : null;
+  fn();
+  if (before !== null && JSON.stringify(cs) !== before) { hist.push(before); if (hist.length > 60) hist.shift(); redoSt = []; }
+  persist(); render();
+}
+function undoRedo(back) {
+  var from = back ? hist : redoSt, to = back ? redoSt : hist;
+  if (!from.length || !cs) return;
+  to.push(JSON.stringify(cs));
+  cs = JSON.parse(from.pop());
+  ui.confirm = ''; ui.buy = null; ui.msg = back ? 'Dernière action annulée.' : 'Action rétablie.';
+  persist(); render();
+}
 function armed(key) { if (ui.confirm === key) { ui.confirm = ''; return true; } ui.confirm = key; render(); return false; }
 
 function onClick(e) {
@@ -768,15 +785,17 @@ function onClick(e) {
   var a = el.getAttribute('data-a'), mid = el.getAttribute('data-mid'), m = mid ? mById(mid) : null;
   switch (a) {
     case 'close': close(); break;
+    case 'undo': undoRedo(true); break;
+    case 'redo': undoRedo(false); break;
     case 'pfadd': if (m) mutate(function () { if ((m.pf || 0) < 5) { m.pf = (m.pf || 0) + 1; log('Promotion : dé raté pour ' + mLabel(m) + ' (' + m.pf + '/5)'); } }); break;
     case 'pfsub': if (m) mutate(function () { if ((m.pf || 0) > 0) m.pf = m.pf - 1; }); break;
     case 'pfpromo': if (m) mutate(function () { m.promo = true; m.pf = 0; log('Promotion : ' + mLabel(m) + ' est promu ÉLITE'); }); break;
     case 'tab': ui.tab = el.getAttribute('data-t'); ui.buy = null; ui.confirm = ''; render(); window.scrollTo(0, 0); break;
-    case 'start': startFrom(opt.list); persist(); render(); break;
-    case 'resume': cs = loadSaved(); render(); break;
+    case 'start': hist = []; redoSt = []; startFrom(opt.list); persist(); render(); break;
+    case 'resume': hist = []; redoSt = []; cs = loadSaved(); render(); break;
     case 'load-file': loadFile(); break;
     case 'save-file': saveFile(); break;
-    case 'end-camp': if (armed('endcamp')) { try { localStorage.removeItem(opt.key); } catch (x) { /* ignoré */ } cs = null; ui.tab = 'eff'; render(); } break;
+    case 'end-camp': if (armed('endcamp')) { try { localStorage.removeItem(opt.key); } catch (x) { /* ignoré */ } cs = null; hist = []; redoSt = []; ui.tab = 'eff'; render(); } break;
     case 'xp': if (m) mutate(function () { m.xp = Math.max(0, Math.min(XPPAT.length, m.xp + (+el.getAttribute('data-d')))); }); break;
     case 'xpset': if (m) mutate(function () { var n = +el.getAttribute('data-n'); m.xp = m.xp === n ? n - 1 : n; }); break;
     case 'art': pickArt(el.getAttribute('data-t')); break;
@@ -866,8 +885,8 @@ function onChange(e) {
   var el = e.target, a = el.getAttribute && el.getAttribute('data-a'); if (!a) return;
   var mid = el.getAttribute('data-mid'), m = mid ? mById(mid) : null;
   switch (a) {
-    case 'duc': mutate(function () { var v = num(el.value, -99999, 99999, cs.duc); log('Coffre : ' + cs.duc + ' → ' + v + ' ducats (saisie)'); cs.duc = v; }); break;
-    case 'glo': mutate(function () { var v = num(el.value, -999, 999, cs.glo); log('Gloire : ' + cs.glo + ' → ' + v + ' (saisie)'); cs.glo = v; }); break;
+    case 'duc': mutate(function () { var v = num(el.value, -99999, 99999, cs.duc); if (v === cs.duc) return; log('Coffre : ' + cs.duc + ' → ' + v + ' ducats (saisie)'); cs.duc = v; }); break;
+    case 'glo': mutate(function () { var v = num(el.value, -999, 999, cs.glo); if (v === cs.glo) return; log('Gloire : ' + cs.glo + ' → ' + v + ' (saisie)'); cs.glo = v; }); break;
     case 'game': mutate(function () { cs.game = num(el.value, 1, GAMES.length, cs.game); }); break;
     case 'fld': if (m) mutate(function () { m.fld = el.checked; }); break;
     case 'promo': if (m) mutate(function () { m.promo = el.checked; if (el.checked) m.pf = 0; }); break;
@@ -906,6 +925,7 @@ function css() {
     '#camp{display:block}#camp[hidden]{display:none}',
     '.cp-wrap{max-width:1000px;margin:0 auto;padding:16px 14px 60px;color:var(--ink,#1d1b19);font-family:var(--f-body,"Alegreya Sans",sans-serif)}',
     '.cp-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;padding-bottom:12px;border-bottom:3px solid var(--blood,#8c1c1c);margin-bottom:12px}',
+    '.cp-topbtn{display:flex;flex-wrap:wrap;gap:6px}.cp-topbtn .btn[disabled]{opacity:.4;cursor:default}',
     '.cp-top h1{margin:0;font:400 clamp(26px,5vw,38px)/1.05 var(--f-display,"Pirata One",serif);color:var(--blood,#8c1c1c)}',
     '.cp-sub{margin:4px 0 0;color:var(--muted,#5b5650);font-size:14px}',
     '.cp-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--line,#cfc9be)}',
