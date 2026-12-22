@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Constructeur de bande Carnaval des Saints · Trench Crusade"><meta property="og:description" content="Constructeur de bande gratuit pour le Carnaval des Saints (faction homebrew Trench Crusade) : Saint Annihilateur, Fêtards, Chevaliers bouffons, cartes PDF, suivi de campagne."><meta property="og:image" content="https://bullmout1.github.io/outils-trench-crusade/miniature-carnaval.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://bullmout1.github.io/outils-trench-crusade/carnaval.html"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Constructeur de bande gratuit pour le Carnaval des Saints (faction homebrew Trench Crusade) : Saint Annihilateur, Fêtards, Chevaliers bouffons, cartes PDF, suivi de campagne."><meta name="theme-color" content="#a3231c"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="canonical" href="https://bullmout1.github.io/outils-trench-crusade/carnaval.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Constructeur de bande Carnaval des Saints", "description": "Constructeur de bande gratuit pour le Carnaval des Saints (faction homebrew Trench Crusade) : Saint Annihilateur, Fêtards, Chevaliers bouffons, cartes PDF, suivi de campagne.", "url": "https://bullmout1.github.io/outils-trench-crusade/carnaval.html", "applicationCategory": "GameApplication", "operatingSystem": "Any (navigateur web)", "inLanguage": "fr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script></head><body>
+<!doctype html><html><head><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Constructeur de bande Carnaval des Saints · Trench Crusade"><meta property="og:description" content="Constructeur de bande gratuit pour le Carnaval des Saints (faction homebrew Trench Crusade) : Saint Annihilateur, Fêtards, Chevaliers bouffons, cartes PDF, suivi de campagne."><meta property="og:image" content="https://bullmout1.github.io/outils-trench-crusade/miniature-carnaval.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://bullmout1.github.io/outils-trench-crusade/carnaval.html"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Constructeur de bande gratuit pour le Carnaval des Saints (faction homebrew Trench Crusade) : Saint Annihilateur, Fêtards, Chevaliers bouffons, cartes PDF, suivi de campagne."><meta name="theme-color" content="#a3231c"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>.campf{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}.campf .namein{width:100%;box-sizing:border-box;margin:0}</style><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="canonical" href="https://bullmout1.github.io/outils-trench-crusade/carnaval.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Constructeur de bande Carnaval des Saints", "description": "Constructeur de bande gratuit pour le Carnaval des Saints (faction homebrew Trench Crusade) : Saint Annihilateur, Fêtards, Chevaliers bouffons, cartes PDF, suivi de campagne.", "url": "https://bullmout1.github.io/outils-trench-crusade/carnaval.html", "applicationCategory": "GameApplication", "operatingSystem": "Any (navigateur web)", "inLanguage": "fr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script></head><body>
 <title>Constructeur de bande Carnaval des Saints · Trench Crusade</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Pirata+One&display=swap">
@@ -1216,7 +1216,7 @@ var VARIANTS = {
 var _uid = 1;
 function uid() { return 'm' + (_uid++); }
 function newModel(type) { return { id: uid(), type: type, name: '', milice: false, nobles: false, eq: [] }; }
-function newState() { return { variant: 'carnaval', budget: 700, glory: 0, models: [], free: [] }; }
+function newState() { return { variant: 'carnaval', budget: 700, glory: 0, models: [], free: [], campaign: false, camp: { wb: '', player: '', patron: '', battle: '' } }; }
 
 function isElite(st, m) { return !!TYPES[m.type].elite; }
 function strongOn(m) { return m.type === 'saint'; }
@@ -1523,6 +1523,8 @@ function sanitize(o) {
   var st = newState();
   var b = Math.round(+o.budget); if (b >= 0 && b <= 5000) st.budget = b;
   var g = Math.round(+o.glory); if (g >= 0 && g <= 99) st.glory = g;
+  st.campaign = !!o.campaign;
+  if (o.camp && typeof o.camp === 'object') ['wb', 'player', 'patron', 'battle'].forEach(function (k) { st.camp[k] = typeof o.camp[k] === 'string' ? o.camp[k].slice(0, 40) : ''; });
   (Array.isArray(o.models) ? o.models : []).slice(0, 60).forEach(function (x) {
     if (!x || !TYPES[x.type]) return;
     var m = newModel(x.type);
@@ -1538,7 +1540,7 @@ function sanitize(o) {
   return st;
 }
 function serialize(st) {
-  return JSON.stringify({ faction: 'carnaval', variant: st.variant, budget: st.budget, glory: st.glory,
+  return JSON.stringify({ faction: 'carnaval', variant: st.variant, budget: st.budget, glory: st.glory, campaign: !!st.campaign, camp: st.camp,
     models: st.models.map(function (m) { return { type: m.type, name: m.name, milice: m.milice, nobles: m.nobles, eq: m.eq }; }),
     free: st.free.map(function (f) { return { name: f.name, cost: f.cost }; }) });
 }
@@ -2544,7 +2546,7 @@ function rosterPage(st, C, info) {
   lab(ctx, 'Histoire de la bande et notes d’exploration', rx, top, 2.8, RED);
   for (var ny = top + 7; ny < PH - 12; ny += 7) hline(ctx, rx, r, ny, LINE, 0.25);
 
-  ctx.textAlign = 'left'; ctx.fillStyle = GREY; ctx.font = F('500', 2.7); ctx.fillText(info.title + ' · ' + V.fr, m, PH - 7);
+  ctx.textAlign = 'left'; ctx.fillStyle = GREY; ctx.font = F('500', 2.7); ctx.fillText(info.title + ' · ' + info.faction, m, PH - 7);
   ctx.textAlign = 'right'; ctx.fillText('Trench Crusade · campagne', r, PH - 7); ctx.textAlign = 'left';
   return cv;
 }
@@ -2987,6 +2989,16 @@ function fx(m, p) {
   return '<details class="fx" data-fxid="' + m.id + '"' + (ui.fx[m.id] ? ' open' : '') + '><summary>Effets et règles</summary>' + h + '</details>';
 }
 
+function campBox() {
+  var h = '<label class="opt"><input type="checkbox" data-act="campaign" data-fk="campaign"' + (st.campaign ? ' checked' : '') + '><span><b>Mode campagne</b> : feuille de bande + fiche de perso (XP, cicatrices, battlekit) avec mots-clés au verso</span></label>';
+  if (st.campaign) {
+    var f = [['wb', 'Nom de la bande'], ['player', 'Joueur'], ['patron', 'Mécène'], ['battle', 'Bataille de campagne']];
+    h += '<div class="campf">' + f.map(function (x) { return '<input class="namein" type="text" maxlength="40" placeholder="' + x[1] + '" aria-label="' + x[1] + '" value="' + esc(st.camp[x[0]] || '') + '" data-act="camp" data-k="' + x[0] + '">'; }).join('') + '</div>';
+    h += '<div class="row"><button type="button" class="btn pri" data-act="camp-open" data-fk="camp-open">Suivi de campagne (coffre, arsenal, après-partie)</button></div>';
+  }
+  return h;
+}
+
 function artRows() {
   var seen = {}, h = '';
   C.TYPE_ORDER.forEach(function (ty) {
@@ -3011,8 +3023,7 @@ function tools(tot, issues) {
   return '<section class="panel p-tools"><h2>Contrôle</h2><ul class="vl">' + vl.join('') + '</ul>' +
     '<h3>Liste à partager</h3><textarea id="out-list" class="out" readonly aria-label="Liste en texte">' + esc(C.listText(st)) + '</textarea>' +
     '<div class="row"><button type="button" class="btn pri" data-act="copy-list" data-fk="copy-list">Copier la liste</button><span class="msg" role="status">' + esc(ui.msg) + '</span></div>' +
-    '<h3>Campagne</h3><div class="row"><button type="button" class="btn pri" data-act="camp-open" data-fk="camp-open">Suivi de campagne</button></div><p class="hint2">Coffre, effectif, achats, après-partie et journal, à partir de la liste actuelle. La campagne est enregistrée dans ce navigateur.</p>' +
-    '<h3>Cartes d’unité</h3>' + artRows() + '<div class="row"><button type="button" class="btn pri" data-act="cards" data-fk="cards">Cartes PDF (A5, 2 par A4)</button></div>' +
+    '<h3>Cartes d’unité</h3>' + campBox() + artRows() + '<div class="row"><button type="button" class="btn pri" data-act="cards" data-fk="cards">' + (st.campaign ? 'Fiches de campagne PDF (feuille de bande + fiche et mots-clés par figurine)' : 'Cartes PDF (A5, 2 par A4)') + '</button></div>' +
     '<h3>Sauvegarde</h3><div class="row"><button type="button" class="btn pri" data-act="save-file" data-fk="save-file">Enregistrer la liste</button><button type="button" class="btn" data-act="load-file" data-fk="load-file">Charger un fichier</button></div>' +
     '<details class="rules"><summary>Secours : sauvegarde par code texte</summary><textarea id="out-code" class="out" style="min-height:90px" aria-label="Code de sauvegarde">' + esc(C.serialize(st)) + '</textarea>' +
     '<div class="row"><button type="button" class="btn" data-act="copy-code" data-fk="copy-code">Copier le code</button><button type="button" class="btn" data-act="load-code" data-fk="load-code">Charger ce code</button></div></details>' +
@@ -3127,7 +3138,7 @@ function saveFile() {
 }
 function makeCards() {
   if (!st.models.length) { say('Aucune figurine : rien à imprimer.'); return; }
-  var fn = 'cartes-carnaval-' + st.variant + '-' + new Date().toISOString().slice(0, 10) + '.pdf';
+  var fn = (st.campaign ? 'campagne-carnaval-' : 'cartes-carnaval-') + st.variant + '-' + new Date().toISOString().slice(0, 10) + '.pdf';
   var nb = st.models.length + ' carte' + (st.models.length > 1 ? 's' : '');
   getDl().then(function (d) {
     /* la boîte « Enregistrer sous » doit s’ouvrir tout de suite, pendant le clic */
@@ -3135,7 +3146,7 @@ function makeCards() {
     return pick.then(function (h) {
       if (h === 'cancel') { say('Enregistrement annulé.'); return; }
       say('Préparation des cartes…');
-      return Cards.pdf(st, C, art).then(function (blob) {
+      return (st.campaign ? Cards.pdfCampaign(st, C, art) : Cards.pdf(st, C, art)).then(function (blob) {
         function fallback() { say(browserSave(fn, blob, 'application/pdf') ? 'PDF téléchargé (' + nb + ').' : 'Enregistrement impossible.'); }
         if (d) {
           return d.save({ filename: fn, data: blob }).then(
@@ -3231,6 +3242,8 @@ app.addEventListener('change', function (e) {
   switch (a) {
     case 'budget': mutate(function () { var v = Math.round(+el.value); st.budget = v >= 0 && v <= 5000 ? v : 700; }); break;
     case 'glory': mutate(function () { var v = Math.round(+el.value); st.glory = v >= 0 && v <= 99 ? v : 0; }); break;
+    case 'campaign': mutate(function () { st.campaign = el.checked; }); break;
+    case 'camp': mutate(function () { var k = el.getAttribute('data-k'); if (st.camp && k in st.camp) st.camp[k] = el.value.trim().slice(0, 40); }); break;
     case 'name': mutate(function () { if (m) m.name = el.value.trim().slice(0, 40); }); break;
     case 'opt': mutate(function () {
       if (!m) return;
